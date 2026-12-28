@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" class="cjk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FMeoFzUFWY0mxSuXU0HmKSNke600RqtgS8ZiRJeZepE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>用 AI agent 把 Google Cloud 账单降了 79%：五个改法和提示词</title>
+<meta name="description" content="先让 AI agent 做一次只读审计，再改五处，Google Cloud 账单从每周 53.69 美元降到 11.09 美元。附每项花费、改法和提示词。">
+<link rel="canonical" href="https://mle-ultimate.github.io/zh/articles/cut-cloud-bill-with-ai-agents/">
+<link rel="alternate" hreflang="en" href="https://mle-ultimate.github.io/articles/cut-cloud-bill-with-ai-agents/">
+<link rel="alternate" hreflang="zh-Hans" href="https://mle-ultimate.github.io/zh/articles/cut-cloud-bill-with-ai-agents/">
+<link rel="alternate" hreflang="x-default" href="https://mle-ultimate.github.io/articles/cut-cloud-bill-with-ai-agents/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="UltimateMLE">
+<meta property="og:title" content="用 AI agent 把 Google Cloud 账单降了 79%：五个改法和提示词">
+<meta property="og:description" content="先让 AI agent 做一次只读审计，再改五处，Google Cloud 账单从每周 53.69 美元降到 11.09 美元。附每项花费、改法和提示词。">
+<meta property="og:url" content="https://mle-ultimate.github.io/zh/articles/cut-cloud-bill-with-ai-agents/">
+<meta property="og:image" content="https://mle-ultimate.github.io/media/cut-cloud-bill-with-ai-agents/share-zh.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="article:published_time" content="2026-12-15">
+<meta property="article:modified_time" content="2026-12-26">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://mle-ultimate.github.io/#brand",
+   "name": "UltimateMLE",
+   "url": "https://mle-ultimate.github.io/",
+   "logo": "https://mle-ultimate.github.io/assets/img/icon.png",
+   "sameAs": [
+    "https://www.youtube.com/@UltimateMLE",
+    "https://www.instagram.com/ultimate.mle/",
+    "https://www.threads.com/@ultimate.mle"
+   ]
+  },
+  {
+   "@type": "BlogPosting",
+   "@id": "https://mle-ultimate.github.io/zh/articles/cut-cloud-bill-with-ai-agents/#article",
+   "headline": "我用 AI agent 把 Google Cloud 账单降了 79%",
+   "description": "先让 AI agent 做一次只读审计，再改五处，Google Cloud 账单从每周 53.69 美元降到 11.09 美元。附每项花费、改法和提示词。",
+   "url": "https://mle-ultimate.github.io/zh/articles/cut-cloud-bill-with-ai-agents/",
+   "mainEntityOfPage": "https://mle-ultimate.github.io/zh/articles/cut-cloud-bill-with-ai-agents/",
+   "inLanguage": "zh-Hans",
+   "datePublished": "2026-12-15",
+   "dateModified": "2026-12-26",
+   "image": "https://mle-ultimate.github.io/media/cut-cloud-bill-with-ai-agents/share-zh.png",
+   "author": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   },
+   "publisher": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "UltimateMLE",
+     "item": "https://mle-ultimate.github.io/zh/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "我用 AI agent 把 Google Cloud 账单降了 79%",
+     "item": "https://mle-ultimate.github.io/zh/articles/cut-cloud-bill-with-ai-agents/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="UltimateMLE" href="/zh/feed.xml">
+<link rel="icon" href="/assets/img/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/icon.png">
+<link rel="preload" href="/assets/theme/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=3a9ab4ca">
+<script src="/assets/site.js?v=0ce68069" type="module"></script>
+<script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*feed.xml"}}]}, "eagerness": "moderate"}]}
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main">跳到正文</a>
+<header class="masthead">
+<a class="mark" href="/zh/">UltimateMLE</a>
+<nav aria-label="网站">
+<a href="/zh/writing/" aria-current="true">文章</a>
+<a href="/zh/about/">关于</a>
+<a href="/articles/cut-cloud-bill-with-ai-agents/" hreflang="en" lang="en">English</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<header class="opening">
+<div class="column text">
+<h1>我用 AI agent 把 Google Cloud 账单降了 79%</h1>
+<p class="byline">作者 UltimateMLE，<time datetime="2026-12-15">2026-12-15</time></p>
+
+
+</div>
+</header>
+<div class="column body">
+<nav class="rail" aria-label="本页内容">
+<details class="jump">
+<summary>本页内容</summary>
+<ol>
+<li><a href="#part-1">先做一次只读的审计</a></li>
+<li><a href="#part-2">改法 1：别让 agent 什么都下载一遍</a></li>
+<li><a href="#part-3">改法 2：换便宜的存储桶</a></li>
+<li><a href="#part-4">改法 3：只在处理请求时付 CPU 的钱</a></li>
+<li><a href="#part-5">改法 4：给任务瘦身</a></li>
+<li><a href="#part-6">改法 5：删旧密钥和没人看的文件</a></li>
+<li><a href="#part-7">每一项现在花多少</a></li>
+<li><a href="#part-8">可以直接用的提示词</a></li>
+</ol>
+</details>
+</nav>
+<p>我的 Google Cloud 账单，之前四周平均每周 53.69 美元。让写代码的 AI agent 改了一轮以后，平均每周 11.09 美元，折合每月从 230 美元左右降到 48 美元左右。</p>
+<p>改完以后的数据目前只有完整两周。两个数字都没算 AI 工具自己的费用。</p>
+<h2 id="part-1">先做一次只读的审计</h2>
+<p>我给一个 agent 定了一条规矩：什么都不许改。然后让它查几个问题：存储请求都是谁发的？流量去了哪里？网页服务怎么计费？每个任务花多少钱？</p>
+<p>大约 13 分钟后它就查清楚了，依据是监控指标、任务记录和 Google 的价目表。存储占了账单一半以上，拆开是这样：</p>
+<div class="table">
+<table class="figures">
+<thead><tr><th scope="col">云存储，30 天</th><th scope="col" class="num">费用</th></tr></thead>
+<tbody>
+<tr><th scope="row">写入和列文件夹</th><td class="num" data-label="费用">$69.30</td></tr>
+<tr><th scope="row">下载到公网</th><td class="num" data-label="费用">$14.90</td></tr>
+<tr><th scope="row">跨区域复制</th><td class="num" data-label="费用">$13.40</td></tr>
+<tr><th scope="row">读取</th><td class="num" data-label="费用">$9.90</td></tr>
+<tr><th scope="row">存数据本身</th><td class="num" data-label="费用">$8.60</td></tr>
+</tbody>
+</table>
+</div>
+<p>存数据本身花得最少，请求和流量占了存储费用的 90% 以上。</p>
+<p>报告最后是一张表，每个改法写明每月省多少、有什么风险、要多少工作量。我来挑，agent 写代码、做审查，每次上线和删除都由我批准。下面有两项在审计之前就已经改好了：第 3 项里的 CPU 计费，和第 5 项里的审计文件。</p>
+<h2 id="part-2">改法 1：别让 agent 什么都下载一遍</h2>
+<p>agent 测试改动时会开一个本地服务器。每个服务器都各拉一份生产数据，每 30 秒查一次更新，还经常同时开着好几个。有一周下载费到了 10.50 美元，据我们判断，大部分是这些服务器花的。</p>
+<p>还有一天，大约 15 个小时里文件夹被列了 875,000 次，花掉 11.45 美元。很可能是某个 agent 在循环里列文件夹，等一个文件出现。</p>
+<p>现在所有测试共用一份本地数据，规则里也写明不许轮询云存储。下载量从每周 87.5 GiB 降到 1.9 GiB。</p>
+<h2 id="part-3">改法 2：换便宜的存储桶</h2>
+<p>数据原来放在多区域、带分层命名空间的存储桶里，每 1,000 次写入或列表收 0.013 美元。普通的单区域桶收 0.005 美元，也没有跨区域复制的费用。那些额外功能我一个都没用上。</p>
+<p>已有的桶关不掉分层命名空间。所以我们先暂停任务，把数据全部复制到和服务器同一区域的新桶，用校验和逐个比对文件，再切换过去。</p>
+<h2 id="part-4">改法 3：只在处理请求时付 CPU 的钱</h2>
+<p>网页服务以前全天按 CPU 计费，可它一天最多忙 15 分钟。Cloud Run 可以只在处理请求时收 CPU 的钱，同时保留一个待命实例，避开大部分冷启动。按标价算，这项服务从每月 52 美元左右降到 13 美元左右。</p>
+<p>刚改完，主要的查询变慢了。agent 给每一步计时，发现同一批文件被读了两遍，修好以后比切换之前还快。</p>
+<h2 id="part-5">改法 4：给任务瘦身</h2>
+<p>有个任务每小时跑一次，可它用的数据很久才变一次，现在一天跑一次。另一个任务内存最多只用到 4%，就把内存砍到四分之一。第三个任务的 CPU 和内存都减了一半，用时没变。每个新配置都先在测试环境跑过。</p>
+<h2 id="part-6">改法 5：删旧密钥和没人看的文件</h2>
+<p>访问令牌每刷新一次，就多存一个密钥版本，旧的也留着。一共攒了 188 个有效版本，每个每月 0.06 美元。我们删掉 186 个，现在代码只保留最新的两个。</p>
+<p>还有个任务每个工作日写大约 58 GB 审计文件，没有任何程序去读。现在需要时才写，旧文件七天后自动删除。</p>
+<h2 id="part-7">每一项现在花多少</h2>
+<div class="table">
+<table class="figures">
+<thead><tr><th scope="col">每周</th><th scope="col" class="num">之前</th><th scope="col" class="num">之后</th></tr></thead>
+<tbody>
+<tr><th scope="row">写入和列表</th><td class="num" data-label="之前">$11.20</td><td class="num" data-label="之后">$1.15</td></tr>
+<tr><th scope="row">下载</th><td class="num" data-label="之前">$10.50</td><td class="num" data-label="之后">$0.00</td></tr>
+<tr><th scope="row">网页服务</th><td class="num" data-label="之前">$9.51</td><td class="num" data-label="之后">$3.09</td></tr>
+<tr><th scope="row">定时任务</th><td class="num" data-label="之前">$7.83</td><td class="num" data-label="之后">$3.53</td></tr>
+<tr><th scope="row">读取</th><td class="num" data-label="之前">$2.76</td><td class="num" data-label="之后">$1.43</td></tr>
+<tr><th scope="row">密钥</th><td class="num" data-label="之前">$2.37</td><td class="num" data-label="之后">$0.08</td></tr>
+<tr><th scope="row">存储数据</th><td class="num" data-label="之前">$1.30</td><td class="num" data-label="之后">$0.71</td></tr>
+<tr><th scope="row">跨区域复制</th><td class="num" data-label="之前">$0.68</td><td class="num" data-label="之后">$0.00</td></tr>
+<tr><th scope="row">其他</th><td class="num" data-label="之前">$1.72</td><td class="num" data-label="之后">$0.64</td></tr>
+<tr><th scope="row"><strong>合计</strong></th><td class="num" data-label="之前"><strong>$47.87</strong></td><td class="num" data-label="之后"><strong>$10.63</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>“之前”是大部分改动上线的那一周，里面有约 5.40 美元是把数据搬到新桶的一次性费用。“之后”是两周后最近的一个完整周。有几项改动会影响同一行，所以表里的行和上面的改法对不上号。</p>
+<h2 id="part-8">可以直接用的提示词</h2>
+<p>这是我当时用的提示词的扩展版。记得同时只给 agent 只读权限，光靠提示词拦不住它改东西。</p>
+<div class="prompt">
+<pre role="region" aria-label="提示词 1" tabindex="0"><code id="prompt-1">对我的云项目做一次只读的成本审计，不要改任何东西。
+用监控指标来查，不要递归列出存储桶。
+
+1. 把最近 30 天的账单按项目拆开。
+2. 每一笔大额，查清楚是谁花的：哪个任务、哪个服务，还是哪台开发电脑，集中在几点。
+3. 比较我付费的 CPU、内存，和每个任务实际用到的最高值。
+4. 列出只增不减的东西：旧密钥版本、日志、旧的输出文件。
+5. 检查数据和计算是不是在同一个区域，每个存储桶是什么类型。
+
+每个数字注明是账单、实测还是估算。
+最后给一张表，每个改法一行：每月省多少、风险、工作量、要不要搬数据。然后停下来，等我选。</code></pre>
+<p class="copying"><button type="button" class="button" command="--copy" commandfor="prompt-1" hidden>复制</button>
+<span role="status" data-ok="已复制" data-failed="没复制成功，请选中文字再复制。"></span></p>
+</div>
+</div>
+</article>
+</main>
+<footer>
+<nav aria-label="频道">
+<a href="https://www.youtube.com/@UltimateMLE" rel="me">YouTube</a>
+<a href="https://www.instagram.com/ultimate.mle/" rel="me">Instagram</a>
+<a href="https://www.threads.com/@ultimate.mle" rel="me">Threads</a>
+<a href="/zh/feed.xml">RSS</a>
+</nav>
+</footer>
+</body>
+</html>

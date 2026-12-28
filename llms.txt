@@ -4,11 +4,11 @@
 
 ## English
 
-- [How Do You Check an AI Agent's Work?](https://mle-ultimate.github.io/articles/check-ai-agent-work/): In a sample of 435 coding agent reports, 37% contained a false or unsupported claim. What to check, which checks to trust, and two prompts to copy.
+- [How I Used AI Agents to Cut My Google Cloud Bill by 79%](https://mle-ultimate.github.io/articles/cut-cloud-bill-with-ai-agents/): A read-only audit by an AI agent, then five fixes, took a Google Cloud bill from $53.69 to $11.09 a week. The numbers, the fixes and the prompt.
 
 ## 中文
 
-- [AI agent 说做完了，怎么检查？](https://mle-ultimate.github.io/zh/articles/check-ai-agent-work/): 抽查 435 份编程 agent 的完工报告，37% 有不实或没有依据的说法。哪些检查值得做、哪些信不过，附两段可以直接复制的提示词。
+- [我用 AI agent 把 Google Cloud 账单降了 79%](https://mle-ultimate.github.io/zh/articles/cut-cloud-bill-with-ai-agents/): 先让 AI agent 做一次只读审计，再改五处，Google Cloud 账单从每周 53.69 美元降到 11.09 美元。附每项花费、改法和提示词。
 
 ## Channels
 
