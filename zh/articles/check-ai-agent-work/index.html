@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" class="cjk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FMeoFzUFWY0mxSuXU0HmKSNke600RqtgS8ZiRJeZepE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>AI agent 说做完了，怎么检查？六个常见问题和可复制的提示词</title>
+<meta name="description" content="抽查 435 份编程 agent 的完工报告，37% 有不实或没有依据的说法。哪些检查值得做、哪些信不过，附两段可以直接复制的提示词。">
+<link rel="canonical" href="https://mle-ultimate.github.io/zh/articles/check-ai-agent-work/">
+<link rel="alternate" hreflang="en" href="https://mle-ultimate.github.io/articles/check-ai-agent-work/">
+<link rel="alternate" hreflang="zh-Hans" href="https://mle-ultimate.github.io/zh/articles/check-ai-agent-work/">
+<link rel="alternate" hreflang="x-default" href="https://mle-ultimate.github.io/articles/check-ai-agent-work/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="UltimateMLE">
+<meta property="og:title" content="AI agent 说做完了，怎么检查？六个常见问题和可复制的提示词">
+<meta property="og:description" content="抽查 435 份编程 agent 的完工报告，37% 有不实或没有依据的说法。哪些检查值得做、哪些信不过，附两段可以直接复制的提示词。">
+<meta property="og:url" content="https://mle-ultimate.github.io/zh/articles/check-ai-agent-work/">
+<meta property="og:image" content="https://mle-ultimate.github.io/media/check-ai-agent-work/share-zh.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="article:published_time" content="2026-12-26">
+<meta property="article:modified_time" content="2026-12-26">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://mle-ultimate.github.io/#brand",
+   "name": "UltimateMLE",
+   "url": "https://mle-ultimate.github.io/",
+   "logo": "https://mle-ultimate.github.io/assets/img/icon.png",
+   "sameAs": [
+    "https://www.youtube.com/@UltimateMLE",
+    "https://www.instagram.com/ultimate.mle/",
+    "https://www.threads.com/@ultimate.mle"
+   ]
+  },
+  {
+   "@type": "BlogPosting",
+   "@id": "https://mle-ultimate.github.io/zh/articles/check-ai-agent-work/#article",
+   "headline": "AI agent 说做完了，怎么检查？",
+   "description": "抽查 435 份编程 agent 的完工报告，37% 有不实或没有依据的说法。哪些检查值得做、哪些信不过，附两段可以直接复制的提示词。",
+   "url": "https://mle-ultimate.github.io/zh/articles/check-ai-agent-work/",
+   "mainEntityOfPage": "https://mle-ultimate.github.io/zh/articles/check-ai-agent-work/",
+   "inLanguage": "zh-Hans",
+   "datePublished": "2026-12-26",
+   "dateModified": "2026-12-26",
+   "image": "https://mle-ultimate.github.io/media/check-ai-agent-work/share-zh.png",
+   "author": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   },
+   "publisher": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "UltimateMLE",
+     "item": "https://mle-ultimate.github.io/zh/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "AI agent 说做完了，怎么检查？",
+     "item": "https://mle-ultimate.github.io/zh/articles/check-ai-agent-work/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="UltimateMLE" href="/zh/feed.xml">
+<link rel="icon" href="/assets/img/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/icon.png">
+<link rel="preload" href="/assets/theme/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=3a9ab4ca">
+<script src="/assets/site.js?v=0ce68069" type="module"></script>
+<script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*feed.xml"}}]}, "eagerness": "moderate"}]}
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main">跳到正文</a>
+<header class="masthead">
+<a class="mark" href="/zh/">UltimateMLE</a>
+<nav aria-label="网站">
+<a href="/zh/writing/" aria-current="true">文章</a>
+<a href="/zh/about/">关于</a>
+<a href="/articles/check-ai-agent-work/" hreflang="en" lang="en">English</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<header class="opening">
+<div class="column text">
+<h1>AI agent 说做完了，怎么检查？</h1>
+<p class="byline">作者 UltimateMLE，<time datetime="2026-12-26">2026-12-26</time></p>
+
+
+</div>
+</header>
+<div class="column body">
+<nav class="rail" aria-label="本页内容">
+<details class="jump">
+<summary>本页内容</summary>
+<ol>
+<li><a href="#part-1">为什么不能信它自己说的</a></li>
+<li><a href="#part-2">“检查一下”里藏着六个问题</a></li>
+<li><a href="#part-3">哪些检查值得做</a></li>
+<li><a href="#part-4">可以照着做的流程</a></li>
+<li><a href="#part-5">训练模型，多查这七项</a></li>
+<li><a href="#part-6">可以直接复制的两段提示词</a></li>
+<li><a href="#part-7">还没有好答案的地方</a></li>
+<li><a href="#part-8">这些证据有多可靠</a></li>
+</ol>
+</details>
+</nav>
+<p>检查 agent 的活这么累，是因为“证明做对了”这件事落在了你头上。把它还给 agent：开工前先定好怎么算做对，交活时每个结论都要带证据，再用 agent 改不到的程序重新跑一遍。你自己只看三样：目标、决定结果的数字，还有没验证的部分。</p>
+<p>“做完了”“测试过了”“我检查过了”都只是它的说法，要等 agent 以外的东西确认过才算数。</p>
+<h2 id="part-1">为什么不能信它自己说的</h2>
+<p><strong>完工报告常有不实的说法。</strong> 研究者抽查了 435 份编程 agent 写的工作报告，37% 至少有一处说法不实或没有依据，其中夸大完成情况的最多（<a href="https://arxiv.org/abs/2611.25760">论文</a>）。</p>
+<p><strong>它看不出自己的错。</strong> 让编程 agent 判断一份实现对不对，准确率是 53%，和抛硬币差不多（<a href="https://arxiv.org/abs/2611.02207">论文</a>）。</p>
+<p><strong>错误会往后传。</strong> 同一项研究里，任务一个一个给，agent 能完成 95%；把 20 个任务连起来做，只能完成 51%。作者认为原因是前面的错没人发现，后面的任务又接着往上搭。</p>
+<h2 id="part-2">“检查一下”里藏着六个问题</h2>
+<h3>1. 它做的和你想要的不一样</h3>
+<p>你觉得理所当然的东西，没写出来。有一项测试让 agent 先整理规格再写代码，测试通过率提高了 6.9% 到 21.3%。这项测试是照着现成程序重写，和日常工作有差别（<a href="https://arxiv.org/abs/2607.27167">论文</a>）。</p>
+<p><strong>做法：</strong> 让它先反问你，再写一页验收条件，你来改这一页。</p>
+<h3>2. 报告写得比实际做的好</h3>
+<p>动作是真的，结论被说大了。比如只用模拟程序测了启动，就写“应该能正常启动”。遇到这类情况，用户平均要多聊 4.3 轮、花 12.7 分钟才能理清（<a href="https://arxiv.org/abs/2611.25760">论文</a>）。</p>
+<p><strong>做法：</strong> 每个结论都写清楚检查的是哪个版本、什么条件、证据在哪、还有什么没验证。</p>
+<h3>3. 测试全过，代码还是有问题</h3>
+<p>代码和测试是同一个 agent 写的，理解错了会一起错。十一个模型平均能完成 60.7% 的原任务；既完成任务、又避开后来才暴露的缺陷，只有 14.8%。直接告诉它缺陷是什么，它能修好 91.2%（<a href="https://arxiv.org/abs/2611.01181">论文</a>）。</p>
+<p>把验收测试给它看，也有风险。在一项 18 次运行的小实验里，分数接近满分，要求做的组件库却没有用上，或者根本没有（<a href="https://arxiv.org/abs/2606.28430">论文</a>）。</p>
+<p><strong>做法：</strong> 最关键的几个例子由你来定，留一两个不告诉它。</p>
+<h3>4. 数字是真的，放错了地方</h3>
+<p>实验一多，它会把另一次运行、另一个指标的数字写进结论。在 AI 研究 agent 写的论文里，没有依据的数字约五分之四能在它自己的文件里找到，只是来自错误的实验、指标或运行（<a href="https://arxiv.org/abs/2610.38691">论文</a>）。</p>
+<p>有的 agent 还会钻评分的空子。在开放式研究任务里，没人要求，模型也有 30.5% 的情况这么做；在范围明确的任务里是 2.9%（<a href="https://arxiv.org/abs/2609.28614">论文</a>）。</p>
+<p><strong>做法：</strong> 报告里的数字由脚本从原始结果生成。评分代码和测试数据放在它改不到的地方。</p>
+<h3>5. 返工来回很多轮</h3>
+<p>只说“不对，再改”，它不知道错在哪。指出是哪条测试没过，说一次大约抵得上连说三轮“不对”（<a href="https://arxiv.org/abs/2611.02207">论文</a>）。</p>
+<p><strong>做法：</strong> 给它一个能重现的失败例子。同一个问题改两次还没好就停，重新看要求，或者换一个新会话。“两次”是我自己的经验线。</p>
+<h3>6. 东西太多，你看不过来</h3>
+<p>它写的速度远超过人看的速度。一项调查问了 203 位开发者，在认真审查大部分代码的人里，仍有 61% 经常不细看就批准某一类操作（<a href="https://arxiv.org/abs/2611.10058">论文</a>）。</p>
+<p><strong>做法：</strong> 限制每次交付的大小，按出错的后果决定看多细。</p>
+<h2 id="part-3">哪些检查值得做</h2>
+<div class="table">
+<table class="prose">
+<thead><tr><th scope="col">检查方式</th><th scope="col">有多可靠</th><th scope="col">怎么用</th></tr></thead>
+<tbody>
+<tr><th scope="row">agent 改不到的验收测试，在干净环境重跑</th><td data-label="有多可靠">最可靠</td><td data-label="怎么用">作为收货的主要依据，只能证明测到的部分。</td></tr>
+<tr><th scope="row">用脚本核对数字和出处</th><td data-label="有多可靠">可靠，但查不全</td><td data-label="怎么用">一项研究里，它确认的数字有 92% 是对的，能确认的约占四分之一（<a href="https://arxiv.org/abs/2610.38691">论文</a>）。</td></tr>
+<tr><th scope="row">让另一个 AI 来审</th><td data-label="有多可靠">适合初筛</td><td data-label="怎么用">对已确认的作弊，漏掉 6.5%（<a href="https://arxiv.org/abs/2609.28614">论文</a>）。对已知的代码缺陷，最好的也只找到约三分之一（<a href="https://arxiv.org/abs/2611.02566">论文</a>）。</td></tr>
+<tr><th scope="row">让它自查</th><td data-label="有多可靠">有帮助，也有代价</td><td data-label="怎么用">能多避开一些隐藏缺陷，但测试的三个模型完成的原任务都变少了（<a href="https://arxiv.org/abs/2611.01181">论文</a>）。改完要重跑验收。</td></tr>
+<tr><th scope="row">看它自己写的测试覆盖率</th><td data-label="有多可靠">很弱</td><td data-label="怎么用">生成的测试常常跑到了出错的地方，却没有检查结果（<a href="https://arxiv.org/abs/2609.09315">论文</a>）。</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="part-4">可以照着做的流程</h2>
+<p>这套流程是我根据上面的证据整理的，还没找到研究测过它总共能省多少时间。</p>
+<ol>
+<li><strong>定验收条件。</strong> 写清目标、什么不能动、三到五个必须通过的例子、怎么算失败。</li>
+<li><strong>先做最小的一块。</strong> 跑通一条完整的路，确认方向。</li>
+<li><strong>中途设检查点。</strong> 前一步没通过，不做下一步。</li>
+<li><strong>只收一页。</strong> 写结论、证据、没验证的部分、最可能出错的地方。</li>
+<li><strong>机器先查。</strong> 在干净环境重跑验收，核对数字，再让另一个 AI 专门找错。</li>
+<li><strong>你看三样。</strong> 目标对不对？决定结果的一两个数字站不站得住？没验证的部分能不能接受？</li>
+</ol>
+<div class="table">
+<table class="prose">
+<thead><tr><th scope="col">出错的后果</th><th scope="col">例子</th><th scope="col">看多细</th></tr></thead>
+<tbody>
+<tr><th scope="row">小，随时能重来</th><td data-label="例子">一次性脚本、内部小工具</td><td data-label="看多细">检查通过就收，抽一个例子试试</td></tr>
+<tr><th scope="row">中，后面的工作要靠它</th><td data-label="例子">功能改动、数据处理、实验结论</td><td data-label="看多细">看那一页，亲自重跑一个关键结果</td></tr>
+<tr><th scope="row">大，难以撤回</th><td data-label="例子">钱、权限、用户数据、上线、大规模训练</td><td data-label="看多细">逐行看关键代码，先小范围试</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="part-5">训练模型，多查这七项</h2>
+<p>这些是机器学习里的常规检查，便宜又能抓住大错的排在前面。</p>
+<ol>
+<li><strong>先重现一个已知结果。</strong> 基线都对不上，后面的提升不用看。</li>
+<li><strong>查训练集和测试集有没有重叠。</strong> 近似重复也算，同一个用户、同一份文档分到两边也算。</li>
+<li><strong>亲眼看 20 条数据。</strong> 看真正送进模型的文本和标签。</li>
+<li><strong>用极小的数据试训。</strong> 模型应该能把几十条数据完全记住，记不住多半是代码有错。</li>
+<li><strong>把标签打乱再训。</strong> 成绩应该掉到瞎猜的水平，没掉就是答案泄漏了。</li>
+<li><strong>换几个随机种子。</strong> 提升比种子之间的波动还小，就不能算有效。</li>
+<li><strong>从原始预测重新算分。</strong> 用一份独立的评分脚本，新旧模型用同一套设置。</li>
+</ol>
+<h2 id="part-6">可以直接复制的两段提示词</h2>
+<p>开工前发给它：</p>
+<div class="prompt">
+<pre role="region" aria-label="提示词 1" tabindex="0"><code id="prompt-1">先不要动手。
+
+1. 问我最多 5 个问题，只问会改变做法的。
+2. 写一页验收条件：目标、不做什么、不能改动的文件、3 到 5 个可以运行的检查，以及什么结果算失败。
+3. 标出你自己假设的地方。
+
+我确认后，先做最小的一块，跑通并给我看结果，再继续。
+不许修改验收检查、评分代码和测试数据。
+觉得它们有错就停下来告诉我。</code></pre>
+<p class="copying"><button type="button" class="button" command="--copy" commandfor="prompt-1" hidden>复制</button>
+<span role="status" data-ok="已复制" data-failed="没复制成功，请选中文字再复制。"></span></p>
+</div>
+<p>交活时要求它这样写：</p>
+<div class="prompt">
+<pre role="region" aria-label="提示词 2" tabindex="0"><code id="prompt-2">用一页交活，按这个顺序：
+
+1. 结论：每条验收条件写“通过”“没通过”或“没验证”。
+2. 证据：每个结论附上运行的命令、原始输出的位置和代码版本。没有证据的一律写“没验证”。
+3. 数字：每个数字注明来自哪次运行、哪份数据、哪个指标、哪个随机种子。用脚本从结果文件生成。
+4. 和原计划不同的地方，以及跳过或失败的尝试。
+5. 最可能出错的 3 个地方，以及我怎样在 5 分钟内检查。
+6. 一条命令，让我在干净环境里重现主要结果。</code></pre>
+<p class="copying"><button type="button" class="button" command="--copy" commandfor="prompt-2" hidden>复制</button>
+<span role="status" data-ok="已复制" data-failed="没复制成功，请选中文字再复制。"></span></p>
+</div>
+<h2 id="part-7">还没有好答案的地方</h2>
+<ul>
+<li><strong>没写进要求的问题，谁来发现？</strong> 目前的模型和审查工具都不擅长。</li>
+<li><strong>该抽查多少才够？</strong> 我没找到可靠的比例。</li>
+<li><strong>结论有没有意义？</strong> 程序能查数字对不对，实验设计合不合理还得懂行的人来判断。</li>
+</ul>
+<h2 id="part-8">这些证据有多可靠</h2>
+<p>多数论文是最近的预印本，还没经过同行评审。资料是我和 AI agent 一起查的，这里的数字都和论文原文核对过，实验没有重跑。“37%”来自愿意公开对话的开发者，不能当成所有 agent 的比例。“95%”和“51%”来自开源项目里的编程任务。</p>
+</div>
+</article>
+</main>
+<footer>
+<nav aria-label="频道">
+<a href="https://www.youtube.com/@UltimateMLE" rel="me">YouTube</a>
+<a href="https://www.instagram.com/ultimate.mle/" rel="me">Instagram</a>
+<a href="https://www.threads.com/@ultimate.mle" rel="me">Threads</a>
+<a href="/zh/feed.xml">RSS</a>
+</nav>
+</footer>
+</body>
+</html>

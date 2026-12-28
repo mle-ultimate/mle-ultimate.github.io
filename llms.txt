@@ -1,0 +1,17 @@
+# UltimateMLE
+
+> Notes from giving AI agents real work, by AI native builders and content creators.
+
+## English
+
+- [How Do You Check an AI Agent's Work?](https://mle-ultimate.github.io/articles/check-ai-agent-work/): In a sample of 435 coding agent reports, 37% contained a false or unsupported claim. What to check, which checks to trust, and two prompts to copy.
+
+## 中文
+
+- [AI agent 说做完了，怎么检查？](https://mle-ultimate.github.io/zh/articles/check-ai-agent-work/): 抽查 435 份编程 agent 的完工报告，37% 有不实或没有依据的说法。哪些检查值得做、哪些信不过，附两段可以直接复制的提示词。
+
+## Channels
+
+- [YouTube](https://www.youtube.com/@UltimateMLE)
+- [Instagram](https://www.instagram.com/ultimate.mle/)
+- [Threads](https://www.threads.com/@ultimate.mle)

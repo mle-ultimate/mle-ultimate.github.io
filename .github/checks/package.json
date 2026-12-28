@@ -1,0 +1,21 @@
+{
+  "name": "site-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "html": "java -jar node_modules/vnu-jar/build/dist/vnu.jar --errors-only $(find ../.. -name '*.html' -not -path '*/.github/*' -not -path '*/media/*')",
+    "css": "stylelint ../../assets/site.css '../../media/**/*.css'",
+    "serve": "sirv ../.. --port 8080 --host 127.0.0.1 --quiet",
+    "browsers": "playwright test",
+    "lighthouse": "node lighthouse.js"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.18.0",
+    "@playwright/test": "1.66.1",
+    "sirv-cli": "3.0.1",
+    "stylelint": "18.3.0",
+    "stylelint-config-recommended": "19.1.0",
+    "vnu-jar": "26.12.22"
+  }
+}

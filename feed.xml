@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>UltimateMLE</title>
+<link>https://mle-ultimate.github.io/</link>
+<description>Notes from giving AI agents real work, by AI native builders and content creators.</description>
+<language>en</language>
+<atom:link href="https://mle-ultimate.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+<item>
+<title>How Do You Check an AI Agent&#39;s Work?</title>
+<link>https://mle-ultimate.github.io/articles/check-ai-agent-work/</link>
+<guid>https://mle-ultimate.github.io/articles/check-ai-agent-work/</guid>
+<pubDate>Sat, 26 Dec 2026 16:00:00 +0000</pubDate>
+<description>In a sample of 435 coding agent reports, 37% contained a false or unsupported claim. What to check, which checks to trust, and two prompts to copy.</description>
+</item>
+</channel>
+</rss>

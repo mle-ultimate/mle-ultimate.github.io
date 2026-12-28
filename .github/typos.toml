@@ -1,0 +1,7 @@
+[files]
+extend-exclude = ["*.woff2", "OFL.txt", "package-lock.json", "node_modules", "playwright-report", "lighthouse-report"]
+ignore-hidden = false
+
+[default.extend-words]
+Charis = "Charis"
+charis = "charis"

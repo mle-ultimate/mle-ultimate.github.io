@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>UltimateMLE</title>
+<link>https://mle-ultimate.github.io/zh/</link>
+<description>让 AI agent 干真活的记录，来自一群 AI 原生的开发者和内容创作者。</description>
+<language>zh-Hans</language>
+<atom:link href="https://mle-ultimate.github.io/zh/feed.xml" rel="self" type="application/rss+xml"/>
+<item>
+<title>AI agent 说做完了，怎么检查？</title>
+<link>https://mle-ultimate.github.io/zh/articles/check-ai-agent-work/</link>
+<guid>https://mle-ultimate.github.io/zh/articles/check-ai-agent-work/</guid>
+<pubDate>Sat, 26 Dec 2026 16:00:00 +0000</pubDate>
+<description>抽查 435 份编程 agent 的完工报告，37% 有不实或没有依据的说法。哪些检查值得做、哪些信不过，附两段可以直接复制的提示词。</description>
+</item>
+</channel>
+</rss>
