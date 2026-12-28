@@ -4,10 +4,12 @@
 
 ## English
 
+- [Understanding the AI Industry Through a Problem-Centric Lens](https://mle-ultimate.github.io/articles/ai-industry-framework/): A framework for understanding the AI industry through its problems: list them, check their status, compare the solutions, and follow the money. With an interactive map.
 - [How I Used AI Agents to Cut My Google Cloud Bill by 79%](https://mle-ultimate.github.io/articles/cut-cloud-bill-with-ai-agents/): A read-only audit by an AI agent, then five fixes, took a Google Cloud bill from $53.69 to $11.09 a week. The numbers, the fixes and the prompt.
 
 ## 中文
 
+- [从问题出发，看懂 AI 行业](https://mle-ultimate.github.io/zh/articles/ai-industry-framework/): 按技术栈看 AI 行业，看不出来龙去脉。这套框架从问题出发，分四层：问题、进展、方案和资金流向。附 47 个问题的互动导图。
 - [我用 AI agent 把 Google Cloud 账单降了 79%](https://mle-ultimate.github.io/zh/articles/cut-cloud-bill-with-ai-agents/): 先让 AI agent 做一次只读审计，再改五处，Google Cloud 账单从每周 53.69 美元降到 11.09 美元。附每项花费、改法和提示词。
 
 ## Channels

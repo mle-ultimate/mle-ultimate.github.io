@@ -1,0 +1,5 @@
+@scope ([data-piece="note"]) {
+p { margin: 0; color: var(--soft); font-size: .875em; font-style: italic; line-height: 1.6; }
+/* Chinese type has no italic; a slanted copy is hard to read. */
+p:lang(zh) { font-style: normal; }
+}
