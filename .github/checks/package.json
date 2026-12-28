@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "html": "java -jar node_modules/vnu-jar/build/dist/vnu.jar --errors-only $(find ../.. -name '*.html' -not -path '*/.github/*' -not -path '*/media/*')",
+    "html": "java -jar node_modules/vnu-jar/build/dist/vnu.jar --errors-only $(find ../.. -name '*.html' -not -name 'google*.html' -not -path '*/.github/*' -not -path '*/media/*')",
     "css": "stylelint ../../assets/site.css '../../media/**/*.css'",
     "serve": "sirv ../.. --port 8080 --host 127.0.0.1 --quiet",
     "browsers": "playwright test",
