@@ -1,0 +1,40 @@
+@scope ([data-piece="players"]) {
+/* Wider than the text, in the middle of the page. */
+:scope { --room: min(70rem, 100cqw - 2 * var(--edge)); width: var(--room); margin-inline: calc(50% - var(--room) / 2); }
+table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .9375rem; line-height: 1.5; }
+caption { padding-bottom: .75rem; color: var(--soft); font-size: .9375rem; text-align: left; }
+thead th { padding-top: .75rem; border-top: 1px solid var(--hair); }
+thead th:first-child { width: 24%; }
+thead th:last-child { width: 19%; }
+tbody { border-bottom: 1px solid var(--hair); }
+tbody th, tbody td { width: auto; padding: .875rem 1.5rem .875rem 0; border: 0; font-weight: 400; }
+.name { display: block; font-weight: 600; }
+.focus { display: block; color: var(--soft); font-size: .875rem; }
+.basis { color: var(--soft); font-size: .8125rem; }
+.name button { display: flex; gap: .5rem; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.name button::before { content: "+"; flex: none; width: .75rem; color: var(--link); font: 400 1rem/1.5 var(--label); }
+.name button[aria-expanded="true"]::before { content: "–"; }
+.name button:hover { color: var(--link); }
+:scope[data-ready] .focus { padding-left: 1.25rem; }
+:scope[data-ready] tbody:not(.open) .more { display: none; }
+.more td { padding: 0 0 1.25rem 1.25rem; }
+dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 2rem; margin: 0; padding: 1rem 1.25rem; background: var(--tint); }
+dt { color: var(--soft); font: 400 .75rem/1.5 var(--label); }
+dd { margin: 0; }
+.links { grid-column: 1 / -1; }
+.links a { overflow-wrap: anywhere; }
+@container (width < 48rem) {
+  table, tbody, tr, th, td, caption { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody { padding-block: .875rem; }
+  tbody:first-of-type { border-top: 1px solid var(--hair); }
+  tbody th, tbody td, .more td { width: auto; padding: 0; }
+  .main td { margin-top: .625rem; }
+  .main td::before { content: attr(data-label); display: block; color: var(--soft); font: 400 .75rem/1.5 var(--label); }
+  :scope[data-ready] .main td { padding-left: 1.25rem; }
+  :scope[data-ready] tbody:not(.open) .main td { display: none; }
+  .more { margin-top: .875rem; }
+  dl { grid-template-columns: minmax(0, 1fr); }
+  .name button { min-height: 2rem; }
+}
+}

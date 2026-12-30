@@ -7,6 +7,13 @@
 <language>zh-Hans</language>
 <atom:link href="https://mle-ultimate.github.io/zh/feed.xml" rel="self" type="application/rss+xml"/>
 <item>
+<title>Agent 评测与验证</title>
+<link>https://mle-ultimate.github.io/zh/articles/agent-eval-vs-verification/</link>
+<guid>https://mle-ultimate.github.io/zh/articles/agent-eval-vs-verification/</guid>
+<pubDate>Wed, 30 Dec 2026 16:00:00 +0000</pubDate>
+<description>评测好比考试，看 agent 平时靠不靠谱；验证好比验收，看这一次的活儿能不能用。本文梳理两者的做法、案例和近半年的研究，并对比 41 家公司和项目。</description>
+</item>
+<item>
 <title>从问题出发，看懂 AI 行业</title>
 <link>https://mle-ultimate.github.io/zh/articles/ai-industry-framework/</link>
 <guid>https://mle-ultimate.github.io/zh/articles/ai-industry-framework/</guid>

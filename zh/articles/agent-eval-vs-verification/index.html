@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" class="cjk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FMeoFzUFWY0mxSuXU0HmKSNke600RqtgS8ZiRJeZepE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>Agent 评测（Eval）和验证（Verification）有什么区别，怎么做</title>
+<meta name="description" content="评测好比考试，看 agent 平时靠不靠谱；验证好比验收，看这一次的活儿能不能用。本文梳理两者的做法、案例和近半年的研究，并对比 41 家公司和项目。">
+<link rel="canonical" href="https://mle-ultimate.github.io/zh/articles/agent-eval-vs-verification/">
+<link rel="alternate" hreflang="en" href="https://mle-ultimate.github.io/articles/agent-eval-vs-verification/">
+<link rel="alternate" hreflang="zh-Hans" href="https://mle-ultimate.github.io/zh/articles/agent-eval-vs-verification/">
+<link rel="alternate" hreflang="x-default" href="https://mle-ultimate.github.io/articles/agent-eval-vs-verification/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="UltimateMLE">
+<meta property="og:title" content="Agent 评测（Eval）和验证（Verification）有什么区别，怎么做">
+<meta property="og:description" content="评测好比考试，看 agent 平时靠不靠谱；验证好比验收，看这一次的活儿能不能用。本文梳理两者的做法、案例和近半年的研究，并对比 41 家公司和项目。">
+<meta property="og:url" content="https://mle-ultimate.github.io/zh/articles/agent-eval-vs-verification/">
+<meta property="og:image" content="https://mle-ultimate.github.io/media/agent-eval-vs-verification/share-zh.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:modified_time" content="2026-12-30">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://mle-ultimate.github.io/#brand",
+   "name": "UltimateMLE",
+   "url": "https://mle-ultimate.github.io/",
+   "logo": "https://mle-ultimate.github.io/assets/img/icon.png",
+   "sameAs": [
+    "https://www.youtube.com/@UltimateMLE",
+    "https://www.instagram.com/ultimate.mle/",
+    "https://www.threads.com/@ultimate.mle"
+   ]
+  },
+  {
+   "@type": "BlogPosting",
+   "@id": "https://mle-ultimate.github.io/zh/articles/agent-eval-vs-verification/#article",
+   "headline": "Agent 评测与验证",
+   "description": "评测好比考试，看 agent 平时靠不靠谱；验证好比验收，看这一次的活儿能不能用。本文梳理两者的做法、案例和近半年的研究，并对比 41 家公司和项目。",
+   "url": "https://mle-ultimate.github.io/zh/articles/agent-eval-vs-verification/",
+   "mainEntityOfPage": "https://mle-ultimate.github.io/zh/articles/agent-eval-vs-verification/",
+   "inLanguage": "zh-Hans",
+   "datePublished": "2026-12-30",
+   "dateModified": "2026-12-30",
+   "image": "https://mle-ultimate.github.io/media/agent-eval-vs-verification/share-zh.png",
+   "author": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   },
+   "publisher": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "UltimateMLE",
+     "item": "https://mle-ultimate.github.io/zh/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Agent 评测与验证",
+     "item": "https://mle-ultimate.github.io/zh/articles/agent-eval-vs-verification/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="UltimateMLE" href="/zh/feed.xml">
+<link rel="icon" href="/assets/img/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/icon.png">
+<link rel="preload" href="/assets/theme/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=3a9ab4ca">
+<link rel="stylesheet" href="/media/agent-eval-vs-verification/players.css?v=f87e79d4">
+<script src="/assets/site.js?v=0ce68069" type="module"></script>
+<script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*feed.xml"}}]}, "eagerness": "moderate"}]}
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main">跳到正文</a>
+<header class="masthead">
+<a class="mark" href="/zh/">UltimateMLE</a>
+<nav aria-label="网站">
+<a href="/zh/writing/" aria-current="true">文章</a>
+<a href="/zh/about/">关于</a>
+<a href="/articles/agent-eval-vs-verification/" hreflang="en" lang="en">English</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<header class="opening">
+<div class="column text">
+<h1>Agent 评测与验证</h1>
+<p class="byline">作者 UltimateMLE，<time datetime="2026-12-30">2026-12-30</time></p>
+
+
+</div>
+</header>
+<div class="column body">
+<nav class="rail" aria-label="本页内容">
+<details class="jump">
+<summary>本页内容</summary>
+<ol>
+<li><a href="#part-1">评测怎么做</a></li>
+<li><a href="#part-2">验证怎么做</a></li>
+<li><a href="#part-3">给不同读者的建议</a></li>
+<li><a href="#part-4">附录：41 家公司和项目对比</a></li>
+<li><a href="#part-5">资料来源和局限</a></li>
+</ol>
+</details>
+</nav>
+<p>假设你常让 agent 帮忙做旅行攻略。之前拿一批行程考过它，九成都合格。今天它又交来一份京都五日游，机票酒店全排好了，你敢不敢直接下单？</p>
+<p>恐怕还是不敢。就算考题和实际需求差不多，九成合格也意味着每十份里大约有一份有问题。手里这份是不是那一份，分数告诉不了你，只能自己检查一遍。</p>
+<p>拿考题考 agent 是一件事，检查手里这份攻略是另一件事。业内把前一件叫<strong>评测（eval）</strong>，后一件叫<strong>验证（verification）</strong>。评测好比考试，出一堆题，逐题打分，最后算正确率，考的是 agent 平时靠不靠谱。验证好比验收，活儿已经交到手上，要决定收下还是打回，看不准也得承认看不准。</p>
+<p>两件事的做法不一样，下文分开讲。赶时间的话，直接看后面的“给不同读者的建议”。</p>
+<h2 id="part-1">评测怎么做</h2>
+<p>动手出题之前，先得想清楚什么样的结果算对，再决定由谁来打分。</p>
+<h3>什么样的结果算对</h3>
+<p>这要看任务本身。有的任务，标准事先就能说清楚，有的说不清。照这个思路，我把任务分成三类：</p>
+<ol>
+<li><strong>有标准答案。</strong> 航班 9:40 起飞，写成别的时间就是错。</li>
+<li><strong>没有标准答案，但有明确要求。</strong> 京都五日游的排法数不清，哪种都行，只是不能超预算，转机至少要留一个小时。</li>
+<li><strong>好坏没法事先定义。</strong> 同样的预算和日期，有人想逛寺庙，有人只想吃吃喝喝，合不合心意因人而异。</li>
+</ol>
+<p>第三类难就难在人身上。众口难调是一方面，还有些时候，当事人自己也说不清想要什么，看到了才知道，广告语就是典型。</p>
+<p>有一种任务容易归错类，就是答案要过一阵子才揭晓的，比如预测下个季度的销售额。三个月后数字一出来，准不准一目了然，所以它还是属于第一类。</p>
+<p>拿不准归哪类，可以找两个内行，让他们各自写下怎样才算对。两人写出同一个答案，是第一类；给不出唯一的答案，但列出的要求一致，是第二类；连要求都对不上，那就是第三类。</p>
+<p>实际工作往往三类混在一起，一份旅行攻略里就全都有。所以先把任务拆开，哪一块属于哪一类，就用哪一类的办法去查。</p>
+<h3>由谁来打分</h3>
+<p>可以是程序，可以是 AI，也可以是人，<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">业内大多这么分</a>。前面那三类任务是我自己归纳的，不过软件测试领域早就在讨论类似的难题：程序跑出一个结果，凭什么判断它对不对？这叫 <a href="https://discovery-pp.ucl.ac.uk/id/eprint/1471263">test oracle problem</a>（测试预言问题）。三类任务配上三种打分方式，一共九种组合：</p>
+<div class="table">
+<table class="prose">
+<thead><tr><th scope="col">任务类型</th><th scope="col">程序打分</th><th scope="col">AI 打分</th><th scope="col">人工打分</th></tr></thead>
+<tbody>
+<tr><th scope="row"><strong>有标准答案</strong></th><td data-label="程序打分">直接比对答案。GAIA 的简短问答就是这么判的</td><td data-label="AI 打分">换了说法也认得出来</td><td data-label="人工打分">专家抽查，看前两种判得准不准</td></tr>
+<tr><th scope="row"><strong>有明确要求</strong></th><td data-label="程序打分">按规则检查，或者跑测试。Terminal-Bench 靠跑测试来判断命令行任务做没做成</td><td data-label="AI 打分">对照评分表逐条过。Vals AI 的法律评测就用这种办法</td><td data-label="人工打分">请专业人士对照评分表逐条过</td></tr>
+<tr><th scope="row"><strong>没法事先定义</strong></th><td data-label="程序打分">看用户的实际行为。Meta 看的是新版聊天助手会不会让人用得更多</td><td data-label="AI 打分">猜用户更喜欢哪一个</td><td data-label="人工打分">让人自己选。Arena 靠的就是用户投票</td></tr>
+</tbody>
+</table>
+</div>
+<p>LangSmith、Braintrust 这类评测工具，大多三种打分方式都支持。但什么算对，工具替不了你，得自己想清楚。</p>
+<h3>有标准答案的，尽量交给程序</h3>
+<p>这一类最靠得住，能写出标准答案的，就尽量写出来。只是程序比对起来有点死板。<a href="https://arxiv.org/abs/2608.25654">8 月有篇论文</a>统计过，如果要求一字不差，115 个正确答案会冤枉掉 48 个，占 42%，很多只是换了个说法。标准答案是 9:40，agent 答“早上九点四十”，程序会判错，AI 却看得懂，这种时候就适合让 AI 来判。</p>
+<h3>有明确要求的，逐条检查</h3>
+<p>只看结果，很容易漏掉过程里的问题。<a href="https://arxiv.org/abs/2610.25954">10 月有团队模拟了客服场景</a>，发现就算最后结果正确，也有 80% 中途跳过了该走的步骤，或者干脆违反了规定。留意这一点的人不多：11 月阿里云在杭州办活动，<a href="https://aliyun.github.io/ai-agent-handbook/en/survey.html">调查了 256 位开发者</a>，会自动检查执行步骤的只占 6%。</p>
+<p>逐条检查不一定要动用大模型。<a href="https://arxiv.org/abs/2609.00434">8 月公布的一套系统</a>在客户对话上试过，单靠规则加小模型，就能判掉 81% 到 91% 的条目。剩下的可以交给大模型，只要问题问得够具体。Vals AI 请律师写好评分标准，<a href="https://arxiv.org/abs/2610.00609">让三个 AI 逐条回答是或否</a>，结果 AI 跟多数律师的一致程度，不亚于律师彼此之间。只是这次一共才测了 45 份回答，样本很小。</p>
+<p>这类办法有两个软肋。</p>
+<p>一是要求可能写漏。软件测试也是一组要求，全部通过了，代码照样可能有错。<a href="https://arxiv.org/abs/2609.21190">有人检查过 Claude Opus 4.8 修的代码</a>，在通过全部测试的修复里，还有 32% 过不了更严格的检查。</p>
+<p>二是有些要求写起来容易，查起来难。“摘要不能漏掉重点”谁都会写，可真要查有没有漏，就得有人把原文从头到尾再读一遍。</p>
+<h3>没法事先定义的，看用户反应</h3>
+<p>这类任务只能先做出来，再拿给人看。最直接的办法是让人二选一。<a href="https://arxiv.org/abs/2608.29696">Ideation Arena</a> 找来 105 位计算机领域的研究者，给 AI 想出来的研究点子两两比高下，前后比了 6000 多次。</p>
+<p>也可以让 AI 去猜人的喜好。同一项研究试了 14 个 AI，猜得最准的那个，和专家意见一致的比例约为 73%，瞎猜的话是 51% 左右。专家彼此之间，看法也常常不一致。</p>
+<p>还可以让程序盯着真实数据。<a href="https://arxiv.org/abs/2609.25408">Meta</a> 的聊天助手换新版本之前，会先预测用户是用得更多还是更少，再拿线上实验来对答案。113 次对比里，最初的预测有 31 次连涨跌都判反了。用过去的实验结果校准之后，一次都没有再反。</p>
+<p>看用户反应，有两点要当心。</p>
+<p>第一，别只看平均。大多数人喜欢的行程，未必适合你，得按人或者按人群分开看。</p>
+<p>第二，别把满意当成做对了。亚马逊的研究者 <a href="https://arxiv.org/abs/2609.12191">9 月做过一个实验</a>，请三个人看模拟的客服对话，在他们觉得满意的对话里，有 58% 其实没把事情办成。能写清楚要求的部分，还是老老实实查要求，用户反应留给实在写不清楚的部分。</p>
+<p>反应攒多了，也能变成明确的要求。要是有位旅客每次看到红眼航班都说不要，下次就可以直接写上：不坐红眼航班。</p>
+<h3>三种打分方式，各有长短</h3>
+<div class="table">
+<table class="figures">
+<thead><tr><th scope="col">谁来打分</th><th scope="col" class="num">多少团队在用</th><th scope="col">长处</th><th scope="col">短处</th></tr></thead>
+<tbody>
+<tr><th scope="row"><strong>程⁠序</strong></th><td class="num" data-label="多少团队在用">38%</td><td data-label="长处">判对错分明的内容，便宜，而且每次结果都一样</td><td data-label="短处">没写进规则的，一概看不到</td></tr>
+<tr><th scope="row"><strong>A⁠I</strong></th><td class="num" data-label="多少团队在用">70%</td><td data-label="长处">开放式的回答也能判，量大也不怕</td><td data-label="短处">水平接近时容易看走眼。亚马逊那个实验里，遇到难分高下的两个 agent，AI 有 31% 的时候选了较差的那个</td></tr>
+<tr><th scope="row"><strong>人⁠工</strong></th><td class="num" data-label="多少团队在用">64%</td><td data-label="长处">几乎什么都能判，还能给前两种纠错</td><td data-label="短处">慢，贵，也会看漏</td></tr>
+</tbody>
+</table>
+</div>
+<p>“多少团队在用”出自 <a href="https://www.langchain.com/state-of-agent-engineering?report=2027">LangChain 12 月的调查</a>，受访的从业人员有 1100 多位，一个团队可以同时用几种。杭州那次调查里，排第一的是人工，占 57%，AI 是 27%，程序是 23%。两边问的人和问法都不一样，主办方自己又都卖这类工具，数字看个大概就好。</p>
+<p>让 AI 打分省事，但不能拿来就信。<a href="https://arxiv.org/abs/2611.02207">11 月有项研究</a>让十个模型判断代码写得对不对，只判对了 53%，不管代码是自己写的，还是别的模型写的，都差不多。想知道一个 AI 判得准不准，可以拿它的打分跟人工比，也可以跟上线后的真实结果比。</p>
+<p>数字银行 <a href="https://arxiv.org/abs/2609.30137">Nubank</a> 走的是后一条路。客服 agent 有了几个新版本，先拿模拟客户试一轮，挑出最好的再上线实测。其中一次选出来的版本，不用转人工的客户比例提高了约 9 个百分点，满意度没有变化。这篇论文有模拟工具的开发商参与撰写。</p>
+<h3>考题从哪儿来</h3>
+<p>考题出得不好，分数再高也说明不了什么。来源大致有三种：</p>
+<ul>
+<li><strong>请专家出。</strong> 题目清楚可靠，就是慢，也贵。</li>
+<li><strong>从真实工作里挑。</strong> 最接近实际使用。SWE-bench 的题目就取自 GitHub 上的真实问题，你的 agent 以前犯过的错，也是现成的好题。缺点是公开的题目可能已经混进了模型的训练数据。</li>
+<li><strong>用程序或 AI 生成。</strong> 想要多少有多少，只是不一定像真实用户会提的需求。</li>
+</ul>
+<p><a href="https://aclanthology.org/2026.findings-acl.1330/">7 月有篇综述</a>梳理下来，好的测试集大多是几种来源混着用。刚开始做的话，先把自己的 agent 犯过的错攒起来当考题就行。</p>
+<p>有了题目，每道还得多跑几遍。<a href="https://arxiv.org/abs/2609.33812">有人做过实验</a>，两个 agent 各跑三遍就定胜负，有 28% 到 44% 的可能会选错。实验虽然只用了一道题，道理是相通的：两个 agent 水平越接近，越要多跑几遍。</p>
+<h2 id="part-2">验证怎么做</h2>
+<p>验证的思路和评测大体一样，也要想清楚什么算对、由谁来判。但两者有几处非常重要的区别，根子都在于：评测看的是 agent 的平均水平，验证看的是眼前这一份活儿能不能用。</p>
+<h3>题目由不得你挑</h3>
+<p>评测时，可以专挑有标准答案的题目。验证就没得挑了，交上来什么就得查什么，而且往往没有现成的答案，早知道答案也用不着找 agent。能直接查证的只是一小部分，比如 Clearbrief 会把法律文书里的每一处引用，都拿去和原始出处核对。</p>
+<p>剩下的只能靠事先定好的要求，所以派活之前就得写清楚，agent 照着做，质量也会更好。还是前面那项修代码的研究：给 agent 一份用大白话写的正确说明，80% 的修复能通过更严格的检查，没有说明时是 58%。让 agent 自己写说明，结果是 57%，跟没写差不多，所以这份说明得由别人来写。论文作者认为大白话还不够，说明要写成程序能检查的形式，才能堵住“测试全过、代码却有错”的漏洞。</p>
+<h3>一次都错不起</h3>
+<p>评测时，五十道题判错一道，总分几乎不受影响。验证时判错一次，你就真的订了一趟糟糕的旅行。</p>
+<p>所以查得多仔细，取决于出错的代价有多大。拿代码来说，最省事的是读一遍，CodeRabbit 主要就是这么做的；再进一步，是真的跑起来看，比如 Revyl；最严格的是用数学方法来证明，比如 Harmonic。越往后越可靠，也越费功夫，能用上的场合也越少。</p>
+<p>也别指望查一遍就能查干净。<a href="https://arxiv.org/abs/2611.02566">11 月有项研究</a>测了八套研究用的 AI 审查方案和一款商业产品，成绩最好的也只找出了三分之一左右的已知缺陷。人也会看漏：<a href="https://arxiv.org/abs/2610.27801">有个 36 人参加的编程实验</a>，agent 犯了不容易察觉的错，头一回碰到时，只有 28% 的人发现并改对了，第二回是 51%。要是出错的代价很大，最好用两种不同的办法各查一遍。</p>
+<h3>用之前就得拿主意</h3>
+<p>评测时，可以先让一小部分用户试用 agent，看看反应再说。验证等不了，旅客满不满意，玩完回来才知道。所以好坏没法事先定义的那一类，放到验证里最难办。</p>
+<p>变通的办法是早点问。先给旅客看个草稿，或者拿两三个方案让对方挑。对方一表态，原本说不清的喜好就成了明确的要求，后面就有得查了。预订时也尽量选能退的。这套办法到底管不管用，我还没找到像样的研究。</p>
+<h3>查完要决定怎么处理</h3>
+<p>评测的分数是拿来改进 agent 的。验证的结论，要决定手上这份活儿怎么办：收下，打回重做，改一改再用，或者实在判断不了，交给人来定。</p>
+<p>交给人这一步，很容易被低估。<a href="https://arxiv.org/abs/2609.02095">9 月有项研究</a>比较了两个做医疗审核的 agent，单看正确率几乎一样，都在 73% 左右。它们还会报告自己有多大把握，把握最小的那些就交给人处理，研究里假定人的正确率为 90%。要达到同样的整体正确率，一个得把 39% 的案例交给人，另一个只要 30%，因为后者更清楚自己哪里拿不准。只看正确率，是看不出这种差别的。</p>
+<p>不过，agent 自己报的把握只能帮你决定哪些要交给人看，该做的检查还是得做。</p>
+<h2 id="part-3">给不同读者的建议</h2>
+<p>不管你是哪种角色，第一步都是把任务拆开，看看每一块有没有标准答案，没有的话，能不能写出明确的要求。</p>
+<p><strong>如果你平时用的是现成的 agent，</strong> 重点放在验证上。派活之前，先写两三条必须做到的要求。能查证的事实，动手查一查。拿不准口味的，先让它出个草稿，或者多给几个方案。精力有限，就多花在出错代价大的地方。</p>
+<p><strong>如果你自己开发 agent，</strong> 评测和验证都少不了。考题先从 agent 犯过的错里挑。对错分明的交给程序，剩下的交给 AI，再安排人检查 AI 判得准不准。必须走的步骤要查，比如有没有征得用户同意；其他步骤怎么走，不用管太细。有条件的话，看看评测分数和上线后的表现对不对得上。还可以让 agent 拿不准时直说，不过得先统计一下，它说拿不准的时候是不是真的容易错，再决定要不要信它。</p>
+<p><strong>如果你在团队里推广 agent，</strong> 先定好谁来写要求，谁来签字。合适的人往往是熟悉退款政策或者账目的同事，未必是工程师。供应商拿着分数上门时，问三个问题：什么算对？谁打的分？跑了几遍？</p>
+<p><strong>如果你在找工作或者找投资方向，</strong> 不妨留意第三类任务，也就是好坏没法事先定义的那些。我找到的验证产品，几乎都是对照要求做检查，而且大多只管代码，做第三类的几乎没见到，这里或许还有空位。谁手里攒着用户的反应，谁就有机会提炼出别家没有的标准。这是我自己的判断，还没有验证过。</p>
+<h2 id="part-4">附录：41 家公司和项目对比</h2>
+<h3>谁在给模型排名</h3>
+<p>看排名之前，先看钱从哪儿来。METR 不收 AI 公司的钱，政府机构花的是财政拨款。Arena 和 Vals AI 一边给模型公司排名，一边做它们的生意。Mercor 和 Surge AI 卖训练数据，客户也是这些模型公司。据媒体报道，Scale AI 有 49% 的股份在 Meta 手里。</p>
+<p>排名适合拿来初筛，真正选型还得用自己的任务测。<a href="https://arxiv.org/abs/2612.04148">12 月有研究比较了 48 个模型</a>，发现在这个 agent 榜单上名次靠前的，换个榜单就说不准了。</p>
+<div data-piece="scores" role="group" aria-label="11 家发布模型和 agent 排名的机构对比">
+<div data-piece="players" data-script="/media/agent-eval-vs-verification/players.js?v=e726fff3" role="group" aria-label="公开给模型和 agent 排名的机构。点开名称，能看到打分方式、价格、资金和来源。">
+<table data-part="scores">
+<caption>公开给模型和 agent 排名的机构。点开名称，能看到打分方式、价格、资金和来源。</caption>
+<thead><tr><th scope="col">名称</th><th scope="col">优势</th><th scope="col">短板</th><th scope="col">适合谁</th></tr></thead>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Arena（原 LMArena）</span><span class="focus">真实用户更喜欢哪个模型或 agent，agent 有没有不当行为</span></th>
+<td data-label="优势">用真实用户的任务来评判，不到五个月就积累了 700 万次 agent 会话 <span class="basis">（厂商自称）</span></td>
+<td data-label="短板">被排名的模型公司同时也是付费客户，还可能私下先试过好几个版本</td>
+<td data-label="适合谁">了解用户偏好，以及 agent 在开放式任务里的表现</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>用户在两个匿名回答里选出更好的，再收集真实 agent 会话里的信号，并用 AI 裁判识别不当行为</dd></div>
+<div><dt>归属</dt><dd>独立公司（Arena Intelligence Inc.），有风险投资</dd></div>
+<div><dt>价格</dt><dd>公开榜单免费；非公开评测按投票数和提示词数量收费；排名代码和部分数据开源</dd></div>
+<div><dt>资金</dt><dd>B 轮 2 亿美元，估值 31 亿美元，2026 年 10 月 8 日（上一轮：A 轮 1.5 亿美元，估值 17 亿美元，2026 年 1 月 6 日）</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://arena.ai/blog/series-b">arena.ai</a>，<a href="https://arena.ai/blog/policy/">arena.ai</a>，<a href="https://sacra.com/c/lmarena/">sacra.com</a>，<a href="https://arena.ai/faq">arena.ai</a>，<a href="https://arena.ai/blog/ai-alignment-index">arena.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Artificial Analysis</span><span class="focus">几乎所有模型的统一评分、价格和速度</span></th>
+<td data-label="优势">所有模型一视同仁，还列出成本和速度；厂商没法花钱买排名 <span class="basis">（厂商自称）</span></td>
+<td data-label="短板">办公任务怎么打分不肯透露，Epoch AI 提出保密查看也被拒绝 <span class="basis">（独立测试）</span></td>
+<td data-label="适合谁">按质量、成本和速度初选模型</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>所有测试都自己跑，配置统一，跑三次；用代码检查或 AI 裁判打分</dd></div>
+<div><dt>归属</dt><dd>独立公司，私人投资</dd></div>
+<div><dt>价格</dt><dd>主要榜单免费；Pro 按年付费，每席位每月 416 美元；企业版另议</dd></div>
+<div><dt>资金</dt><dd>公开的投资人有 Nat Friedman、Daniel Gross 和吴恩达；融资额没有确认，各家数据互相矛盾</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://artificialanalysis.ai/pricing">artificialanalysis.ai</a>，<a href="https://artificialanalysis.ai/evaluations/terminalbench-4-1">artificialanalysis.ai</a>，<a href="https://epoch.ai/benchmarks/gdpval-aa/review">epoch.ai</a>，<a href="https://artificialanalysis.ai/about">artificialanalysis.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Vals AI</span><span class="focus">模型和 agent 在法律、金融、医疗和编程工作上的表现</span></th>
+<td data-label="优势">题目不公开，不容易混进训练数据 <span class="basis">（厂商自称）</span></td>
+<td data-label="短板">被它排名的公司也是它的客户；题目不公开，有错外人也查不出来 <span class="basis">（我的判断）</span></td>
+<td data-label="适合谁">为法律、金融或编程工作挑选模型</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>用专家编写的非公开任务集跑三次；代码检查加评分标准</dd></div>
+<div><dt>归属</dt><dd>独立公司，有风险投资</dd></div>
+<div><dt>价格</dt><dd>结果免费；Vals Smith（用你的 GitHub 仓库生成测试）赠送 120 个积分；企业合同面议，没有公开价目</dd></div>
+<div><dt>资金</dt><dd>A 轮 4000 万美元，估值 4 亿美元，a16z 领投，2026 年 8 月 13 日</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://www.vals.ai/news/series-a">vals.ai</a>，<a href="https://www.vals.ai/methodology">vals.ai</a>，<a href="https://sacra.com/c/vals-ai/">sacra.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Epoch AI</span><span class="focus">跟踪 AI 进展，检查别人的测试靠不靠谱</span></th>
+<td data-label="优势">审查别人的测试：看过的 38 个里，16 个评为 Flawed，11 个评为 Verified。公开资助方名单</td>
+<td data-label="短板">仍在为 OpenAI 和 Google DeepMind 做合同项目</td>
+<td data-label="适合谁">想知道某个公开分数能不能信</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>抽查测试里的任务，统计评分错误，给出 Verified（可信）、Flawed（有缺陷）或 Not enough info（信息不足）</dd></div>
+<div><dt>归属</dt><dd>美国非营利组织，501(c)(3)</dd></div>
+<div><dt>价格</dt><dd>免费，知识共享署名许可</dd></div>
+<div><dt>资金</dt><dd>捐赠：2026 年 10 月获 Coefficient Giving 2270 万美元的一般性资助</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://epoch.ai/benchmarks/reviews">epoch.ai</a>，<a href="https://epoch.ai/about/transparency">epoch.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">METR</span><span class="focus">agent 能独立工作多久，以及失控的风险</span></th>
+<td data-label="优势">不收 AI 公司的钱，也不收其员工的捐款；会在部分模型发布前做测试 <span class="basis">（厂商自称）</span></td>
+<td data-label="短板">任务耗时大多靠估算，只有 9% 来自真人实测；模型公司给它提供免费用量</td>
+<td data-label="适合谁">判断长时间无人看管的工作，以及作弊风险</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>把 agent 和人完成任务的时间作比较；阅读运行记录，查有没有作弊</dd></div>
+<div><dt>归属</dt><dd>非营利组织，靠捐赠运作</dd></div>
+<div><dt>价格</dt><dd>报告免费；没有供外部团队购买的产品（我的判断）</dd></div>
+<div><dt>资金</dt><dd>六个月内获得约 7100 万美元的捐赠承诺，2026 年 8 月 14 日公布</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://metr.org/blog/2026-08-14-funding-update/">metr.org</a>，<a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/">metr.org</a>，<a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card">anthropic.com</a>，<a href="https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/">metr.org</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">政府机构（英国 AISI、美国 CAISSI）</span><span class="focus">国家安全风险：网络攻击、生物、化学、失控</span></th>
+<td data-label="优势">由税收供养，能接触未发布的模型；英国 AISI 把部分测试工具开源</td>
+<td data-label="短板">美国这边全凭模型公司自愿配合；两家都没有供买家参考的综合排名 <span class="basis">（我的判断）</span></td>
+<td data-label="适合谁">安全团队评估滥用和网络风险</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>由专家搭建攻击模拟，部分在模型发布前进行；由人和 AI 监控模型阅读日志</dd></div>
+<div><dt>归属</dt><dd>英国：隶属内阁办公室。美国：隶属 NIST，2026 年秋季前叫 CAISI</dd></div>
+<div><dt>价格</dt><dd>报告免费；英国的 Inspect 测试工具开源</dd></div>
+<div><dt>资金</dt><dd>英国 AISI：每财年 6600 万英镑。美国 CAISSI：没有找到预算</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://www.aisi.gov.uk/about">aisi.gov.uk</a>，<a href="https://www.aisi.gov.uk/blog/letter-to-prime-minister-andy-burnham-from-ai-security-institute-29-november-2026">aisi.gov.uk</a>，<a href="https://www.nist.gov/caissi">nist.gov</a>，<a href="https://www.aisi.gov.uk/blog/cheating-behaviour-in-frontier-model-evaluations">aisi.gov.uk</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Terminal-Bench（Manifest）</span><span class="focus">agent 通过命令行完成耗时较长的电脑工作</span></th>
+<td data-label="优势">题目和打分程序全部公开，谁都能重跑；出了错会像软件一样发新版修复</td>
+<td data-label="短板">Epoch 发现 4.0 版的 66 个任务里有 30 个存在评分缺陷，而且答案已经在网上泄露 <span class="basis">（独立测试）</span></td>
+<td data-label="适合谁">开发编程类或终端类 agent 的团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>66 个公开任务，每个都用测试代码打分；官方榜单跑五次</dd></div>
+<div><dt>归属</dt><dd>最初是斯坦福和 Laude Institute 的项目，团队 2026 年成立了公司 Manifest</dd></div>
+<div><dt>价格</dt><dd>任务和 Harbor 框架免费开源；Harbor Hub 是托管产品，发布公告里没有写价格</dd></div>
+<div><dt>资金</dt><dd>Manifest 种子轮 6000 万美元，a16z 和 Laude Ventures 领投，2026 年 12 月 15 日</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://www.manifest.sh/">manifest.sh</a>，<a href="https://epoch.ai/benchmarks/terminal-bench-4/review">epoch.ai</a>，<a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card">anthropic.com</a>，<a href="https://www.tbench.ai/news/terminal-bench-4-1">tbench.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Scale AI</span><span class="focus">专家编写的测试，覆盖编程、办公、科学和安全</span></th>
+<td data-label="优势">有 20 多个公开榜单；部分任务不公开，减少泄露 <span class="basis">（厂商自称）</span></td>
+<td data-label="短板">据报道 Meta 持股 49%；它最知名的编程测试被 Epoch 评为 Flawed，至少 30% 的任务有问题 <span class="basis">（独立测试）</span></td>
+<td data-label="适合谁">需要定制测试和专家人力的大机构</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>专家出题，用代码测试或评分者打分；多数榜单标明误差范围</dd></div>
+<div><dt>归属</dt><dd>私人公司；据报道 Meta 持有 49% 的无投票权股份</dd></div>
+<div><dt>价格</dt><dd>榜单免费；数据和评测服务按合同收费</dd></div>
+<div><dt>资金</dt><dd>Meta 2025 年 6 月以约 143 亿美元入股，Scale 估值超过 290 亿美元</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://ctol.digital/news/scale-ai-frontier-data-job-cuts-training-economics-enterprise-ai/">ctol.digital</a>，<a href="https://labs.scale.com/leaderboard">labs.scale.com</a>，<a href="https://labs.scale.com/leaderboard/swe_bench_pro">labs.scale.com</a>，<a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/">openai.com</a>，<a href="https://epoch.ai/benchmarks/swe-bench-pro/review">epoch.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Mercor</span><span class="focus">由专业人士编写的银行、咨询和法律任务</span></th>
+<td data-label="优势">它的 agent 测试被 Epoch 评为 Verified：抽查的任务里，受错误影响的最多 11% <span class="basis">（独立测试）</span></td>
+<td data-label="短板">据报道 91% 的收入来自模型公司；一次黑客攻击后，部分客户暂停了合作 <span class="basis">（媒体报道）</span></td>
+<td data-label="适合谁">雇专业人士出题和评分</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>专家写任务和标准；一个 AI 裁判逐条检查；跑三次</dd></div>
+<div><dt>归属</dt><dd>私人公司，有风险投资；从招聘平台转型为训练数据供应商</dd></div>
+<div><dt>价格</dt><dd>APEX-Agents 的任务留下联系方式后可从 Hugging Face 下载；专家服务按合同收费</dd></div>
+<div><dt>资金</dt><dd>D 轮 7.5 亿美元，估值 200 亿美元，2026 年 11 月 10 日</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://dealroom.co/news/171271-mercor-raises-750m-series-d-at-20b-valuation-to-push-into-enterprise-ai/">dealroom.co</a>，<a href="https://epoch.ai/benchmarks/apex-agents-1-1/review">epoch.ai</a>，<a href="https://www.esecurityplanet.com/threats/news-mercor-security-incident-anthropic-pause/">esecurityplanet.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Surge AI</span><span class="focus">日常专业工作：会计、税务、法律、写作、编程</span></th>
+<td data-label="优势">会计测试有 50 份专家编写的作业，满足 95% 的标准才算通过</td>
+<td data-label="短板">向被它排名的模型公司出售训练数据；用它的任务训练，会提高在它自家测试里的分数 <span class="basis">（厂商自称）</span></td>
+<td data-label="适合谁">了解 agent 在日常办公里会错在哪里</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>专家写任务和评分清单；部分榜单请专家阅读评分</dd></div>
+<div><dt>归属</dt><dd>私人公司，创始人持股约 75%；没有外部融资记录</dd></div>
+<div><dt>价格</dt><dd>榜单免费；完整的会计任务集可申请获取；专家服务按合同收费</dd></div>
+<div><dt>资金</dt><dd>没有融资记录；按《福布斯》2025 年 9 月的估算，约值 240 亿美元</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://dealroom.co/charts/surge-ai-deep-dive">dealroom.co</a>，<a href="https://surgehq.ai/blog/tuesday-frontier-work-index">surgehq.ai</a>，<a href="https://benchlm.ai/md/benchmarks/dayjob-accounting.md">benchlm.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">模型厂商自测</span><span class="focus">模型发布时公布的安全和能力检查</span></th>
+<td data-label="优势">答案有没有混进训练数据，只有它们自己查得到。Anthropic 报告称，Terminal-Bench 的 66 个任务里有 12 个泄露 <span class="basis">（厂商自称）</span></td>
+<td data-label="短板">考什么、怎么考，都是自己说了算 <span class="basis">（我的判断）</span></td>
+<td data-label="适合谁">换新模型之前，先了解已知风险</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>主要在内部跑公开和非公开的测试，也邀请外部测试者</dd></div>
+<div><dt>归属</dt><dd>就是被打分的公司</dd></div>
+<div><dt>价格</dt><dd>每次发布附带免费的 PDF 或网页</dd></div>
+<div><dt>资金</dt><dd>不适用：由模型厂商出钱</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card">anthropic.com</a>，<a href="https://deploymentsafety.openai.com/gpt-6-3-astra">deploymentsafety.openai.com</a>，<a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/">openai.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<h3>给自家 agent 做评测的工具</h3>
+<p>2026 年，这 12 款工具里有 4 款被收购：Langfuse 归了 ClickHouse，Galileo 归了思科，Arize 以 9.15 亿美元卖给了 Dynatrace，Promptfoo 归了 OpenAI。很多人拿 Promptfoo 来比较各家模型，而它的新东家自己就做模型。</p>
+<div data-piece="tools" role="group" aria-label="12 款 agent 评测工具对比">
+<div data-piece="players" data-script="/media/agent-eval-vs-verification/players.js?v=e726fff3" role="group" aria-label="给自家 agent 做评测的工具。点开名称，能看到打分方式、价格、资金和来源。">
+<table data-part="tools">
+<caption>给自家 agent 做评测的工具。点开名称，能看到打分方式、价格、资金和来源。</caption>
+<thead><tr><th scope="col">名称</th><th scope="col">优势</th><th scope="col">短板</th><th scope="col">适合谁</th></tr></thead>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">LangSmith（LangChain）</span><span class="focus">在同一个平台上搭建、运行、记录和评测 agent</span></th>
+<td data-label="优势">不用 AI 裁判就能检查 agent 调用工具的顺序；也提供配套的运行环境</td>
+<td data-label="短板">不开源；自己部署需要企业版，Plus 版按人收费</td>
+<td data-label="适合谁">已经在用 LangChain 或 LangGraph 的团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>代码检查、AI 裁判、人工审核；把工具调用路径和参考路径比对</dd></div>
+<div><dt>归属</dt><dd>LangChain Inc.，独立公司，有风险投资</dd></div>
+<div><dt>价格</dt><dd>免费版：1 个席位，每月 5000 条 trace。Plus：每席位每月 39 美元，1 万条 trace。企业版另议。</dd></div>
+<div><dt>资金</dt><dd>C 轮 3 亿美元，估值 30 亿美元，CapitalG 领投，2026 年 11 月 13 日</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://www.langchain.com/blog/series-c">langchain.com</a>，<a href="https://docs.langchain.com/langsmith/trajectory-evals">docs.langchain.com</a>，<a href="https://docs.langchain.com/langsmith/self-hosted">docs.langchain.com</a>，<a href="https://www.langchain.com/pricing">langchain.com</a>，<a href="https://ergini.com/blog/llm-evaluation-framework">ergini.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Braintrust</span><span class="focus">发布前用实验比较 agent 的各个版本，上线后给真实流量打分</span></th>
+<td data-label="优势">各档套餐都不限人数；每次实验都存成快照，随时可以拿来对比</td>
+<td data-label="短板">不开源；数据要留在自己的云上，需要企业版</td>
+<td data-label="适合谁">经常比较提示词、模型和 agent 版本的产品团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>代码打分、AI 裁判、人工审核；结果存成不可更改的实验快照</dd></div>
+<div><dt>归属</dt><dd>独立公司，有风险投资</dd></div>
+<div><dt>价格</dt><dd>免费版：1 GB，1 万次打分。Pro：每月 249 美元，5 GB，5 万次打分。企业版另议。</dd></div>
+<div><dt>资金</dt><dd>B 轮 8000 万美元，投后估值 8 亿美元，ICONIQ 领投，2026 年 2 月</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://research.contrary.com/company/braintrust">research.contrary.com</a>，<a href="https://docs.braintrust.dev/evaluate">docs.braintrust.dev</a>，<a href="https://www.braintrust.dev/pricing">braintrust.dev</a>，<a href="https://docs.braintrust.dev/admin/self-hosting">docs.braintrust.dev</a>，<a href="https://www.evalshift.dev/blog/best-llm-evaluation-tools">evalshift.dev</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Arize AX 和 Phoenix</span><span class="focus">追踪和评测 agent：Phoenix 自己部署，AX 是付费托管服务</span></th>
+<td data-label="优势">Phoenix 可以免费自己部署，日后转到付费的 AX 不用重新配置 <span class="basis">（厂商自称）</span></td>
+<td data-label="短板">现在归一家监控软件公司所有；Phoenix 的许可证不允许拿它对外提供托管服务</td>
+<td data-label="适合谁">想先在自己的服务器上免费用起来的团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>用 AI 裁判、小模型或代码，检查单个步骤或整段对话</dd></div>
+<div><dt>归属</dt><dd>Dynatrace（纽交所：DT），2026 年 10 月完成收购</dd></div>
+<div><dt>价格</dt><dd>Phoenix：免费自己部署（Elastic License 2.0）。AX：免费版 2.5 万条 span；Pro 每月 50 美元，5 万条 span；企业版另议。</dd></div>
+<div><dt>资金</dt><dd>Dynatrace 以 9.15 亿美元收购；2026 年 8 月 13 日签约，10 月完成</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://www.dynatrace.com/news/press-release/dynatrace-to-acquire-arize/">dynatrace.com</a>，<a href="https://www.dynatrace.com/news/blog/dynatrace-completes-acquisition-of-arize/">dynatrace.com</a>，<a href="https://arize.com/docs/phoenix/resources/frequently-asked-questions/what-is-the-difference-between-phoenix-and-arize">arize.com</a>，<a href="https://arize.com/docs/phoenix/evaluation/llm-evals">arize.com</a>，<a href="https://arize.com/docs/phoenix/self-hosting/license">arize.com</a>，<a href="https://arize.com/pricing/">arize.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Langfuse</span><span class="focus">开源的 agent 运行记录和打分工具，也管理提示词</span></th>
+<td data-label="优势">开源，自己部署不限用量；只有管理功能需要许可证</td>
+<td data-label="短板">管理和安全功能要买许可证，自己部署也一样</td>
+<td data-label="适合谁">数据不能离开自己服务器的团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>用 AI 裁判或自己的代码，给线上流量和测试集打分</dd></div>
+<div><dt>归属</dt><dd>ClickHouse（私人数据库公司），2026 年 1 月收购</dd></div>
+<div><dt>价格</dt><dd>自己部署免费（MIT）。云端：免费版 5 万单位；Core 每月 29 美元；Pro 每月 199 美元；企业版每月 2499 美元。</dd></div>
+<div><dt>资金</dt><dd>ClickHouse 收购，2026 年 1 月 16 日公布；价格未披露</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://clickhouse.com/blog/clickhouse-acquires-langfuse-open-source-llm-observability">clickhouse.com</a>，<a href="https://research.contrary.com/company/braintrust">research.contrary.com</a>，<a href="https://langfuse.com/handbook/chapters/open-source">langfuse.com</a>，<a href="https://langfuse.com/docs/evaluation/evaluation-methods/code-evaluators">langfuse.com</a>，<a href="https://langfuse.com/pricing">langfuse.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Promptfoo</span><span class="focus">在本地命令行运行的测试，加上针对 agent 的安全攻击（红队测试）</span></th>
+<td data-label="优势">开源，在自己的电脑上运行，能测任何厂商的模型，还能模拟攻击</td>
+<td data-label="短板">归 OpenAI 所有，而它也测 OpenAI 的模型；主要用于发布前测试 <span class="basis">（我的判断）</span></td>
+<td data-label="适合谁">发布前比较模型或测试安全性的开发者</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>通过或不通过的断言：精确规则、代码、AI 按标准打分、工具的顺序和参数</dd></div>
+<div><dt>归属</dt><dd>OpenAI（2026 年 3 月 9 日宣布收购；Promptfoo 如今自称“OpenAI 的一部分”）</dd></div>
+<div><dt>价格</dt><dd>社区版：免费，每月 1 万次攻击探测。企业版和本地部署另议。</dd></div>
+<div><dt>资金</dt><dd>被 OpenAI 收购，价格未披露；上一次估值 8600 万美元（2025 年 7 月）</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://www.promptfoo.dev/about/">promptfoo.dev</a>，<a href="https://raw.githubusercontent.com/promptfoo/promptfoo/main/README.md">raw.githubusercontent.com</a>，<a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/">promptfoo.dev</a>，<a href="https://developers.openai.com/api/docs/deprecations">developers.openai.com</a>，<a href="https://www.evalshift.dev/blog/best-llm-evaluation-tools">evalshift.dev</a>，<a href="https://finance.yahoo.com/news/openai-acquires-promptfoo-secure-ai-174904138.html">finance.yahoo.com</a>，<a href="https://www.promptfoo.dev/pricing/">promptfoo.dev</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">DeepEval / Confident AI</span><span class="focus">用 Python 给 agent 写单元测试，另有付费平台</span></th>
+<td data-label="优势">检查不通过，构建就失败，和普通单元测试一样；AWS 和 MLflow 也提供它的检查</td>
+<td data-label="短板">共享结果和线上监控要用付费平台；免费版每周只能跑 5 次测试</td>
+<td data-label="适合谁">想要现成检查的 Python 团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>50 多种现成的检查，大多用 AI 裁判，像单元测试一样运行</dd></div>
+<div><dt>归属</dt><dd>Confident AI，独立公司，处于种子轮</dd></div>
+<div><dt>价格</dt><dd>DeepEval：免费（Apache-2.0），裁判模型的调用费自付。Confident AI：有免费版；Starter 每月 200 美元；Team 每月 2000 美元；企业版另议。</dd></div>
+<div><dt>资金</dt><dd>种子轮 220 万美元，2025 年；没有找到之后的融资</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://deepeval.com/docs/introduction">deepeval.com</a>，<a href="https://deepeval.com/docs/metrics-task-completion">deepeval.com</a>，<a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/third-party-evaluators.html">docs.aws.amazon.com</a>，<a href="https://www.confident-ai.com/pricing">confident-ai.com</a>，<a href="https://www.evalshift.dev/blog/best-llm-evaluation-tools">evalshift.dev</a>，<a href="https://www.confident-ai.com/blog/how-i-closed-confident-ais-2-2m-seed-round-in-5-days">confident-ai.com</a>，<a href="https://ergini.com/blog/llm-evaluation-framework">ergini.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Splunk Agent Observability（原 Galileo）</span><span class="focus">记录 agent 的全部线上工作并打分</span></th>
+<td data-label="优势">小型裁判模型价格低，给全部线上工作打分也负担得起，别家只抽样 <span class="basis">（厂商自称）</span></td>
+<td data-label="短板">不开源；Essentials 版不含 agent 评测，需要 Premier 版，或单独购买 Agent Observability</td>
+<td data-label="适合谁">已经在用 Splunk 的大公司</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>Splunk 自己的小型裁判模型（Eval-G1）、更大的 AI 裁判，或者代码规则</dd></div>
+<div><dt>归属</dt><dd>思科，通过 Splunk 持有；2026 年 5 月 22 日完成收购</dd></div>
+<div><dt>价格</dt><dd>按年付费，每年 120 万条 span，每月 100 美元起；或包含在 Premier 版里，每台主机每月 150 美元。免费版最多 15 台主机。可以自己部署。</dd></div>
+<div><dt>资金</dt><dd>被思科收购，2026 年 5 月 22 日完成；价格未披露；此前共融资 6810 万美元</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://blogs.cisco.com/news/cisco-announces-the-intent-to-acquire-galileo">blogs.cisco.com</a>，<a href="https://www.splunk.com/en_us/products/agent-observability.html">splunk.com</a>，<a href="https://www.splunk.com/en_us/products/pricing.html">splunk.com</a>，<a href="https://docs.galileo.ai/concepts/metrics/overview">docs.galileo.ai</a>，<a href="https://research.contrary.com/company/braintrust">research.contrary.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">MLflow（Databricks 托管）</span><span class="focus">把评测和机器学习模型的记录放在一起</span></th>
+<td data-label="优势">开源，可以在一处运行其他好几个评测库的检查</td>
+<td data-label="短板">75 次运行里有 72 次，它的 AI 裁判没有打开记录就下了结论（v3.16.0） <span class="basis">（竞品作者的测试）</span></td>
+<td data-label="适合谁">已经在用 Databricks 或 MLflow 的团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>用 AI 裁判和代码检查运行记录</dd></div>
+<div><dt>归属</dt><dd>Linux 基金会旗下的开源项目；Databricks 出售托管版本</dd></div>
+<div><dt>价格</dt><dd>MLflow：免费（Apache 2.0）。Databricks：按用量收费；评测的价格没有确认。</dd></div>
+<div><dt>资金</dt><dd>Databricks 融资 40 亿美元，估值 2360 亿美元，2026 年 12 月 16 日（整个公司的融资）</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://mlflow.org/">mlflow.org</a>，<a href="https://mlflow.org/docs/latest/genai/eval-monitor/scorers/third-party/">mlflow.org</a>，<a href="https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/">docs.databricks.com</a>，<a href="https://arxiv.org/abs/2612.29465">arxiv.org</a>，<a href="https://arxiv.org/html/2612.29465">arxiv.org</a>，<a href="https://siliconangle.com/2026/12/16/databricks-raises-4b-following-latest-revenue-growth-milestone/">siliconangle.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Opik（Comet）</span><span class="focus">开源的 agent 记录和测试工具，云端或自己部署都行</span></th>
+<td data-label="优势">开源，云端和自己部署用同一套代码；付费云端每月 19 美元，不按人数收费</td>
+<td data-label="短板">自己部署的版本没有用户管理，团队要控制共享权限，得用 Comet 云端</td>
+<td data-label="适合谁">希望许可证宽松、花费低的团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>固定规则的指标和 AI 裁判；通过或不通过的测试集</dd></div>
+<div><dt>归属</dt><dd>Comet ML，独立公司，有风险投资</dd></div>
+<div><dt>价格</dt><dd>自己部署免费（Apache 2.0）。云端：免费版每月 2.5 万条 span；Pro 每月 19 美元，10 万条 span，50 个用户；企业版另议。</dd></div>
+<div><dt>资金</dt><dd>B 轮 5000 万美元，2021 年 11 月 18 日；共约 7000 万美元；没有找到之后的融资</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://www.comet.com/site/pricing/">comet.com</a>，<a href="https://www.comet.com/docs/opik/evaluation/metrics/overview">comet.com</a>，<a href="https://www.comet.com/docs/opik/self-host/overview">comet.com</a>，<a href="https://www.comet.com/site/about-us/news/press-releases/comet-raises-50-million-series-b-to-accelerate-ml-development-for-the-enterprise/">comet.com</a>，<a href="https://research.contrary.com/company/braintrust">research.contrary.com</a>，<a href="https://hackernoon.com/two-acquisitions-deep-two-still-standing-whats-really-happening-to-open-source-llm-observability">hackernoon.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">AWS AgentCore Evaluations</span><span class="focus">在 AWS 内部，根据日志给 agent 打分</span></th>
+<td data-label="优势">用代码检查工具调用的顺序，不需要 AI 裁判；也托管开源库的检查</td>
+<td data-label="短板">agent 日志必须送到 Amazon CloudWatch；内置评测的裁判模型和提示词都不能改</td>
+<td data-label="适合谁">agent 已经跑在 AWS 上的团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>AI 裁判检查会话、单轮对话或工具调用；代码比对工具调用的顺序</dd></div>
+<div><dt>归属</dt><dd>亚马逊云科技（AWS）</dd></div>
+<div><dt>价格</dt><dd>没有最低消费：每 1000 个编排任务 0.50 美元，裁判 token 另计，每 100 万输入 0.20 美元，每 100 万输出 1.00 美元。</dd></div>
+<div><dt>资金</dt><dd>不适用（亚马逊产品）</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/ground-truth-evaluations.html">docs.aws.amazon.com</a>，<a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/third-party-evaluators.html">docs.aws.amazon.com</a>，<a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/supported-frameworks.html">docs.aws.amazon.com</a>，<a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/built-in-evaluators-overview.html">docs.aws.amazon.com</a>，<a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/how-it-works-evaluations.html">docs.aws.amazon.com</a>，<a href="https://aws.amazon.com/bedrock/agentcore/pricing/">aws.amazon.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Microsoft Foundry evaluations</span><span class="focus">在 Azure 内部，对 agent 做质量、安全和攻击测试</span></th>
+<td data-label="优势">安全检查、模拟攻击和质量检查放在一起</td>
+<td data-label="短板">检查整个任务的评测项（完成度、遵守指令、意图）还是预览版，微软不建议用于生产环境</td>
+<td data-label="适合谁">需要证明做过安全测试的 Azure 团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>AI 裁判对结果和工具使用给出通过或不通过；部分用固定公式计算</dd></div>
+<div><dt>归属</dt><dd>微软</dd></div>
+<div><dt>价格</dt><dd>质量评测：只付自己裁判模型的 token 费，不加价。安全、红队和 playground 评测：单独计费，价格没有确认。</dd></div>
+<div><dt>资金</dt><dd>不适用（微软产品）</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/agent-evaluators">learn.microsoft.com</a>，<a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/observability">learn.microsoft.com</a>，<a href="https://azure.microsoft.com/en-us/pricing/details/foundryobservability/">azure.microsoft.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Inspect AI</span><span class="focus">让 agent 在隔离环境里完成真实任务，再打分</span></th>
+<td data-label="优势">agent 在隔离环境里运行，结果自带误差范围</td>
+<td data-label="短板">任务要自己写，环境要自己搭；不给线上工作打分 <span class="basis">（我的判断）</span></td>
+<td data-label="适合谁">对结果严谨性要求高的能力测试和安全测试</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>文本匹配、自己写的代码，或 AI 裁判</dd></div>
+<div><dt>归属</dt><dd>英国 AI 安全研究所（政府）和 Meridian Labs</dd></div>
+<div><dt>价格</dt><dd>免费（MIT）。模型调用和沙箱算力自付。</dd></div>
+<div><dt>资金</dt><dd>没有融资；公开开发</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://inspect.aisi.org.uk/">inspect.aisi.org.uk</a>，<a href="https://inspect.aisi.org.uk/metrics.html">inspect.aisi.org.uk</a>，<a href="https://inspect.aisi.org.uk/scorers.html">inspect.aisi.org.uk</a>，<a href="https://www.evalshift.dev/blog/best-llm-evaluation-tools">evalshift.dev</a></dd></div>
+</dl></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<h3>查代码的产品</h3>
+<p>文中提到的那项 AI 审查研究，测的产品和方案都不在下面的表里。要比较这些产品，我找到的中立数据里，<a href="https://codereview.withmartian.com/">Martian</a> 的最好。这家公司做模型路由，也就是按任务挑选模型。它跟踪公开的代码改动，看审查工具找出了多少已知问题，提的建议又有多少真的被采用。</p>
+<div class="table">
+<table class="figures">
+<thead><tr><th scope="col">审查工具</th><th scope="col" class="num">找出的问题</th><th scope="col" class="num">被采用的建议</th></tr></thead>
+<tbody>
+<tr><th scope="row">CodeRabbit</th><td class="num" data-label="找出的问题">69%</td><td class="num" data-label="被采用的建议">73%</td></tr>
+<tr><th scope="row">GitHub Copilot</th><td class="num" data-label="找出的问题">64%</td><td class="num" data-label="被采用的建议">79%</td></tr>
+<tr><th scope="row">Claude（Anthropic）</th><td class="num" data-label="找出的问题">62%</td><td class="num" data-label="被采用的建议">73%</td></tr>
+<tr><th scope="row">Bugbot（Cursor）</th><td class="num" data-label="找出的问题">59%</td><td class="num" data-label="被采用的建议">84%</td></tr>
+<tr><th scope="row">Greptile</th><td class="num" data-label="找出的问题">57%</td><td class="num" data-label="被采用的建议">87%</td></tr>
+<tr><th scope="row">Devin（Cognition）</th><td class="num" data-label="找出的问题">56%</td><td class="num" data-label="被采用的建议">75%</td></tr>
+<tr><th scope="row">Codex（OpenAI）</th><td class="num" data-label="找出的问题">54%</td><td class="num" data-label="被采用的建议">82%</td></tr>
+<tr><th scope="row">Qodo</th><td class="num" data-label="找出的问题">54%</td><td class="num" data-label="被采用的建议">77%</td></tr>
+</tbody>
+</table>
+</div>
+<p>数字取自该网站 2026 年 12 月 29 日的页面，统计的是之前一个月。各家审的代码不一样，网站也只是抽样统计（Copilot 抽了 140 次改动），差距不大的可以当作打平。厂商自己做的评测更要留个心眼：<a href="https://www.greptile.com/benchmarks">Greptile</a> 和 <a href="https://momentic.ai/qa-bench">Momentic</a> 都做过，第一名都是自家产品。</p>
+<div data-piece="code" role="group" aria-label="13 款代码检查产品对比">
+<div data-piece="players" data-script="/media/agent-eval-vs-verification/players.js?v=e726fff3" role="group" aria-label="查代码的产品。点开名称，能看到打分方式、价格、资金和来源。">
+<table data-part="code">
+<caption>查代码的产品。点开名称，能看到打分方式、价格、资金和来源。</caption>
+<thead><tr><th scope="col">名称</th><th scope="col">优势</th><th scope="col">短板</th><th scope="col">适合谁</th></tr></thead>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">CodeRabbit</span><span class="focus">给合并请求（PR）写评论；现在也能运行网页应用（Verify）</span></th>
+<td data-label="优势">在 Martian 的数据里，找出问题的比例最高；支持四种代码托管平台 <span class="basis">（独立测试）</span></td>
+<td data-label="短板">和 Claude 并列，建议带来修改的比例最低；自己部署至少要 500 个席位 <span class="basis">（独立测试）</span></td>
+<td data-label="适合谁">用多个代码托管平台、希望覆盖面广的团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>AI 模型阅读改动和周边代码；也能运行网页应用</dd></div>
+<div><dt>归属</dt><dd>独立公司，有风险投资</dd></div>
+<div><dt>价格</dt><dd>按次收费：Essentials 版审查 26 个文件 2 美元。公开仓库免费，有限额</dd></div>
+<div><dt>资金</dt><dd>C 轮 1.43 亿美元，估值 15 亿美元，2026 年 8 月 12 日</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://codereview.withmartian.com/">codereview.withmartian.com</a>，<a href="https://docs.coderabbit.ai/platforms">docs.coderabbit.ai</a>，<a href="https://docs.coderabbit.ai/self-hosted/github">docs.coderabbit.ai</a>，<a href="https://docs.coderabbit.ai/verify">docs.coderabbit.ai</a>，<a href="https://www.coderabbit.ai/pricing">coderabbit.ai</a>，<a href="https://www.financialcontent.com/article/bizwire-2026-8-12-coderabbit-raises-143-million-at-15-billion-valuation-and-introduces-agentic-change-management">financialcontent.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Greptile</span><span class="focus">审查 PR，卖点是独立于所有编程 agent</span></th>
+<td data-label="优势">在 Martian 的数据里，建议带来修改的比例最高；自己不卖编程 agent <span class="basis">（独立测试）</span></td>
+<td data-label="短板">同一份数据里，找出的问题比 CodeRabbit、Copilot 和 Claude 少；自己部署需要企业版 <span class="basis">（独立测试）</span></td>
+<td data-label="适合谁">混用多种编程 agent、希望少些误报的团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>用 OpenAI 和 Anthropic 的模型阅读改动；TREX（测试版）会实际运行</dd></div>
+<div><dt>归属</dt><dd>独立公司，有风险投资</dd></div>
+<div><dt>价格</dt><dd>每个积分 1 美元，赠送 100 个；按级别每次审查 1、3 或 10 美元</dd></div>
+<div><dt>资金</dt><dd>B 轮 5000 万美元，估值 7.5 亿美元，2026 年 10 月 19 日</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://codereview.withmartian.com/">codereview.withmartian.com</a>，<a href="https://www.greptile.com/independence">greptile.com</a>，<a href="https://www.greptile.com/trex">greptile.com</a>，<a href="https://www.greptile.com/pricing">greptile.com</a>，<a href="https://www.greptile.com/benchmarks">greptile.com</a>，<a href="https://www.greptile.com/blog/series-b">greptile.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Qodo</span><span class="focus">代码审查，加上全公司统一的编码规则</span></th>
+<td data-label="优势">可以在自己的网络里运行，断网也行；支持五种代码托管平台</td>
+<td data-label="短板">在 Martian 的数据里，找出问题的比例在八家中接近垫底，和 Codex 差不多 <span class="basis">（独立测试）</span></td>
+<td data-label="适合谁">代码不能外流的受监管企业</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>模型阅读改动；审查深度按风险决定</dd></div>
+<div><dt>归属</dt><dd>独立公司，有风险投资</dd></div>
+<div><dt>价格</dt><dd>平均每次审查约 1.55 美元；积分包每月 30 美元起</dd></div>
+<div><dt>资金</dt><dd>B 轮 7000 万美元，2026 年 3 月 30 日（共 1.2 亿美元）</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://docs.qodo.ai/llms.txt">docs.qodo.ai</a>，<a href="https://www.qodo.ai/pricing/">qodo.ai</a>，<a href="https://codereview.withmartian.com/">codereview.withmartian.com</a>，<a href="https://www.qodo.ai/blog/qodo-70m-series-b-shift-to-artificial-wisdom/">qodo.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Bugbot（Cursor，现名 Grok Build）</span><span class="focus">专找 bug 的审查，与 Cursor / Grok Build 的 agent 绑定</span></th>
+<td data-label="优势">建议带来修改的比例排第二；能自己提交修复 <span class="basis">（独立测试）</span></td>
+<td data-label="短板">PR 超过大小上限就跳过；母公司也卖编程 agent</td>
+<td data-label="适合谁">已经在用 Cursor / Grok Build 写代码的团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>模型阅读改动；Autofix agent 可以提交修复</dd></div>
+<div><dt>归属</dt><dd>2026 年 8 月 14 日起归 SpaceX 所有；Cursor 于 2026 年 11 月 30 日更名为 Grok Build</dd></div>
+<div><dt>价格</dt><dd>按用量收费，从套餐余额里扣；文档里没有单次价格</dd></div>
+<div><dt>资金</dt><dd>SpaceX 以 600 亿美元收购 Cursor，2026 年 8 月 14 日完成</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://codereview.withmartian.com/">codereview.withmartian.com</a>，<a href="https://cursor.com/docs/bugbot">cursor.com</a>，<a href="https://thenextweb.com/news/grok-build-cursor-rename-spacexsi-agents-window">thenextweb.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">GitHub Copilot code review</span><span class="focus">内置在 GitHub PR 里的审查</span></th>
+<td data-label="优势">就在 GitHub 里；公司可以把它的批准计入正式审批</td>
+<td data-label="短板">不能选模型；文档要求用户再加一道人工审查</td>
+<td data-label="适合谁">用 GitHub、不想多加供应商的团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>由 GitHub 选定的多个模型阅读改动和仓库；分三档力度</dd></div>
+<div><dt>归属</dt><dd>GitHub（微软）的产品</dd></div>
+<div><dt>价格</dt><dd>每次审查约 0.25 美元（Lite）、1.50 美元（Balanced）或 10 美元（Max）</dd></div>
+<div><dt>资金</dt><dd>属于微软，没有单独融资</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://docs.github.com/en/copilot/concepts/agents/code-review">docs.github.com</a>，<a href="https://codereview.withmartian.com/">codereview.withmartian.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Claude Code Review（Anthropic）</span><span class="focus">多个 agent 一起审查改动，找会导致线上故障的 bug</span></th>
+<td data-label="优势">在 Martian 的数据里，找出问题的比例排第三；用 Claude Code 的人都能用命令发起审查 <span class="basis">（独立测试）</span></td>
+<td data-label="短板">和 CodeRabbit 并列，建议带来修改的比例最低；托管版只支持 GitHub，且需要 Team 或企业版 <span class="basis">（独立测试）</span></td>
+<td data-label="适合谁">用 GitHub 的 Claude Team 或企业版客户</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>多个 agent 负责查找，另有一步先核实再发布</dd></div>
+<div><dt>归属</dt><dd>Anthropic（模型厂商）的产品</dd></div>
+<div><dt>价格</dt><dd>按 token 计费，从用量额度里扣；文档没有给出平均价格</dd></div>
+<div><dt>资金</dt><dd>属于 Anthropic，没有单独融资</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://code.claude.com/docs/en/code-review">code.claude.com</a>，<a href="https://code.claude.com/docs/en/code-review-costs">code.claude.com</a>，<a href="https://codereview.withmartian.com/">codereview.withmartian.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Codex code review（OpenAI）</span><span class="focus">第二道审查，只看严重问题</span></th>
+<td data-label="优势">只指出严重问题，82% 的建议带来了修改 <span class="basis">（独立测试）</span></td>
+<td data-label="短板">找出问题的比例在八家中接近垫底，和 Qodo 差不多；用 API 密钥付费的用不了 <span class="basis">（独立测试）</span></td>
+<td data-label="适合谁">希望评论少而重要的 ChatGPT 订阅用户</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>OpenAI 的模型阅读改动和 AGENTS.md 里的规则，发布严重问题</dd></div>
+<div><dt>归属</dt><dd>OpenAI（模型厂商）的产品</dd></div>
+<div><dt>价格</dt><dd>包含在带云端功能的 ChatGPT 套餐里；API 密钥不能用</dd></div>
+<div><dt>资金</dt><dd>属于 OpenAI，没有单独融资</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://codereview.withmartian.com/">codereview.withmartian.com</a>，<a href="https://developers.openai.com/codex/integrations/github">developers.openai.com</a>，<a href="https://developers.openai.com/codex/pricing">developers.openai.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Devin Review（Cognition）</span><span class="focus">审查页面、查找 bug，还可以选择自动批准</span></th>
+<td data-label="优势">可以按你写的规则，不经人工就批准低风险改动；支持四种代码托管平台</td>
+<td data-label="短板">在 Martian 的两项指标上都居中或偏低；母公司也卖编程 agent <span class="basis">（独立测试）</span></td>
+<td data-label="适合谁">希望自动批准低风险改动的团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>模型阅读改动；可选的 Autoapprover 按你写的规则执行</dd></div>
+<div><dt>归属</dt><dd>Cognition 的产品（独立公司，也卖 Devin 编程 agent）</dd></div>
+<div><dt>价格</dt><dd>免费试用 14 天，之后按积分收费</dd></div>
+<div><dt>资金</dt><dd>超过 30 亿美元，估值 780 亿美元（Cognition），2026 年 12 月</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://docs.devin.ai/work-with-devin/devin-review">docs.devin.ai</a>，<a href="https://codereview.withmartian.com/">codereview.withmartian.com</a>，<a href="https://verdict.co.uk/news/cognition-78bn-valuation-devin-ai">verdict.co.uk</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Revyl</span><span class="focus">提供在线设备，让编程 agent 构建、运行和检查应用</span></th>
+<td data-label="优势">能在 iOS、Android、网页和 macOS 上运行改动，任何编程 agent 都能调用</td>
+<td data-label="短板">没有找到公开的查错成绩；检查在它托管的设备上进行，用的是自家模型 <span class="basis">（我的判断）</span></td>
+<td data-label="适合谁">编程 agent 缺少测试设备的移动开发团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>它的 agent 像人一样操作应用，并附截图报告</dd></div>
+<div><dt>归属</dt><dd>独立创业公司，处于种子轮</dd></div>
+<div><dt>价格</dt><dd>每月免费 1200 分钟，之后每分钟 0.05 到 0.075 美元</dd></div>
+<div><dt>资金</dt><dd>种子轮 950 万美元，2026 年 12 月 17 日</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://www.revyl.com/">revyl.com</a>，<a href="https://www.revyl.com/platform/verify-sdk/">revyl.com</a>，<a href="https://www.revyl.com/pricing">revyl.com</a>，<a href="https://www.thesaasnews.com/news/revyl-raises-9-5m-seed/">thesaasnews.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">QA Wolf</span><span class="focus">编写、运行和修复整套测试</span></th>
+<td data-label="优势">测试是标准代码，可以自己留着；iPhone 测试在真机上跑</td>
+<td data-label="短板">测试没覆盖到的就查不到；没找到第三方的准确率测试</td>
+<td data-label="适合谁">需要可重复回归测试的团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>可重复的脚本测试；每次失败由 agent 调查</dd></div>
+<div><dt>归属</dt><dd>独立公司，有风险投资</dd></div>
+<div><dt>价格</dt><dd>每月 50 美元起，含 250 次网页测试；超出每次 1 美元</dd></div>
+<div><dt>资金</dt><dd>B 轮 3600 万美元，2024 年 7 月</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://www.qawolf.com/pricing">qawolf.com</a>，<a href="https://www.qawolf.com/blog/the-12-best-ai-testing-tools-in-2026">qawolf.com</a>，<a href="https://www.scalevp.com/press/qa-wolf-raises--36-million-series-b-and-opens-waitlist-for-android-and-ios-test-automation">scalevp.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Momentic</span><span class="focus">agent 先在应用里找 bug，再保存成测试</span></th>
+<td data-label="优势">不用脚本就能探索：1396 个已知 bug 找出了 19.3%，最好的 Codex 配置是 6.2% <span class="basis">（厂商自称）</span></td>
+<td data-label="短板">同一个测试里，每五个 bug 仍有四个左右没找到 <span class="basis">（厂商自称）</span></td>
+<td data-label="适合谁">测试很少、想先找一轮 bug 的团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>agent 操作应用；批准过的流程变成可重复的测试</dd></div>
+<div><dt>归属</dt><dd>独立创业公司，有风险投资</dd></div>
+<div><dt>价格</dt><dd>免费，每月含 50 美元用量；Scale 版每月 500 美元</dd></div>
+<div><dt>资金</dt><dd>A 轮 1500 万美元，2025 年 11 月 24 日</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://momentic.ai/qa-bench">momentic.ai</a>，<a href="https://momentic.ai/docs/llms.txt">momentic.ai</a>，<a href="https://momentic.ai/">momentic.ai</a>，<a href="https://momentic.ai/pricing">momentic.ai</a>，<a href="https://momentic.ai/blog/series-a">momentic.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Harmonic</span><span class="focus">证明软件和芯片代码具备指定的性质</span></th>
+<td data-label="优势">每条性质都给出已证明、已推翻或未解决；软件被推翻时附带可复现的程序</td>
+<td data-label="短板">只支持 C、C++、Rust 和 Verilog，而且只检查写下来的性质</td>
+<td data-label="适合谁">对安全要求高的 C 或 Rust 代码，以及芯片</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>把代码转成数学，再写出证明或反例，由程序检查</dd></div>
+<div><dt>归属</dt><dd>独立公司，有风险投资</dd></div>
+<div><dt>价格</dt><dd>按积分收费，不按席位；免费积分一次只能跑一个项目</dd></div>
+<div><dt>资金</dt><dd>C 轮 1.2 亿美元，估值 14.5 亿美元，2025 年 11 月 25 日</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://docs.harmonic.fun/overview">docs.harmonic.fun</a>，<a href="https://docs.harmonic.fun/faq">docs.harmonic.fun</a>，<a href="https://harmonic.fun/">harmonic.fun</a>，<a href="https://www.harmonic.fun/news/series-c/">harmonic.fun</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Axiom Math</span><span class="focus">以数学起家，如今为重要的现有软件做证明</span></th>
+<td data-label="优势">证明了 OpenSSL 中 TLS 1.3 的客户端部分，这段代码保护着网页连接 <span class="basis">（厂商自称）</span></td>
+<td data-label="短板">证明只覆盖一种固定配置，不含服务器端；没有找到明码标价的代码产品</td>
+<td data-label="适合谁">值得为整个项目做一次证明的公共基础设施</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>证明写好的代码和一份简短易读的参考实现行为一致</dd></div>
+<div><dt>归属</dt><dd>独立公司，有风险投资</dd></div>
+<div><dt>价格</dt><dd>没有找到代码证明的公开价格或注册入口，只有联系表单</dd></div>
+<div><dt>资金</dt><dd>A 轮 2 亿美元，估值 16 亿美元，2026 年 3 月 12 日</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://openssl.axiommath.ai/">openssl.axiommath.ai</a>，<a href="https://axiommath.ai/research/verifying-openssl/">axiommath.ai</a>，<a href="https://siliconangle.com/2026/03/12/verifiable-ai-startup-axiom-raises-200m-prove-ai-generated-code-safe/">siliconangle.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<h3>代码之外的检查产品</h3>
+<p>这 5 款产品，我都没找到第三方测试。</p>
+<div data-piece="results" role="group" aria-label="5 款代码之外的检查产品对比">
+<div data-piece="players" data-script="/media/agent-eval-vs-verification/players.js?v=e726fff3" role="group" aria-label="代码之外的检查产品。">
+<table data-part="results">
+<caption>代码之外的检查产品。</caption>
+<thead><tr><th scope="col">名称</th><th scope="col">优势</th><th scope="col">短板</th><th scope="col">适合谁</th></tr></thead>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Outcomes（Anthropic）</span><span class="focus">对照书面标准检查做好的文件</span></th>
+<td data-label="优势">评分者和写作者的工具相同，可以打开来源查看；最多 20 轮</td>
+<td data-label="短板">和写作者是同一个模型；Anthropic 提醒，评分者默认倾向于全部通过</td>
+<td data-label="适合谁">标准可以检查的报告、表格和简报</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>另起一个 Claude，在独立的上下文里逐条打分，把不足之处退回修改</dd></div>
+<div><dt>归属</dt><dd>Anthropic；测试版</dd></div>
+<div><dt>价格</dt><dd>只能在 Claude Managed Agents 里用：模型 token 费，加每会话小时 0.08 美元</dd></div>
+<div><dt>资金</dt><dd>不是单独的公司（Anthropic 的功能）</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://platform.claude.com/cookbook/managed-agents-cma-verify-with-outcome-grader">platform.claude.com</a>，<a href="https://platform.claude.com/docs/en/managed-agents/define-outcomes">platform.claude.com</a>，<a href="https://platform.claude.com/docs/en/about-claude/pricing">platform.claude.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Outcomes（OpenAI）</span><span class="focus">对照你的标准检查 agent 的工作，再要求修改</span></th>
+<td data-label="优势">可以换一个模型来打分；最多 10 轮</td>
+<td data-label="短板">看不到对话，需要核实的事实都得由你提供</td>
+<td data-label="适合谁">会产出文件的 OpenAI 托管 agent</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>单独的评估模型阅读工作区文件，不看 agent 的对话；给出通过或修改意见</dd></div>
+<div><dt>归属</dt><dd>OpenAI；测试版</dd></div>
+<div><dt>价格</dt><dd>只能通过 Agents API 使用；查到的页面没有写评估模型的价格</dd></div>
+<div><dt>资金</dt><dd>不是单独的公司（OpenAI 的功能）</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://developers.openai.com/api/docs/guides/agents-api/sessions/outcomes">developers.openai.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Automated Reasoning checks（AWS）</span><span class="focus">检查回答是否违背公司的书面规定</span></th>
+<td data-label="优势">每个结论都指明依据哪条规则，逻辑这一步有数学证明</td>
+<td data-label="短板">只支持英文；只提示，不拦截；规定里没写到的，它不会提醒</td>
+<td data-label="适合谁">资格审核、福利、保险等规则很多的回答</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>模型把文字转成逻辑，再由数学求解器对照规则检验</dd></div>
+<div><dt>归属</dt><dd>AWS；已在七个区域正式上线；属于 Bedrock Guardrails</dd></div>
+<div><dt>价格</dt><dd>每份规定每 1000 个文本单位 0.17 美元</dd></div>
+<div><dt>资金</dt><dd>不是单独的公司（AWS 产品）</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html">docs.aws.amazon.com</a>，<a href="https://aws.amazon.com/bedrock/pricing/">aws.amazon.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Vuon</span><span class="focus">agent 查业务数字时，先检查它写的 SQL，再运行</span></th>
+<td data-label="优势">四个模型回答 93 个业务问题，准确率从 60.4% 提高到 80.5% <span class="basis">（厂商自称）</span></td>
+<td data-label="短板">五个答案里还是有一个错的，指标定义也得自己维护 <span class="basis">（我的判断）</span></td>
+<td data-label="适合谁">让 agent 查询数据仓库的数据团队</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>解析每条查询，和团队的指标定义比对</dd></div>
+<div><dt>归属</dt><dd>独立创业公司</dd></div>
+<div><dt>价格</dt><dd>每个组织每月 180 美元，含 6000 次查询，超出每次 0.03 美元</dd></div>
+<div><dt>资金</dt><dd>种子轮 1000 万美元，2026 年 11 月 30 日公布，Nat Friedman 和 Daniel Gross 领投</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://vuon.ai/benchmarks">vuon.ai</a>，<a href="https://vuon.ai/pricing">vuon.ai</a>，<a href="https://www.unite.ai/vuon-raises-10m-seed-to-expand-checks-on-ai-agent-answers/">unite.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Clearbrief</span><span class="focus">文件提交之前，检查其中的法律和事实引用</span></th>
+<td data-label="优势">核心检查不用生成式 AI；把来源显示在论断旁边 <span class="basis">（厂商自称）</span></td>
+<td data-label="短板">只支持 Microsoft Word 里的法律文件；只指出问题，不负责修改 <span class="basis">（我的判断）</span></td>
+<td data-label="适合谁">需要检查 AI 所写文书的律所</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>怎么打分</dt><dd>用规则把每条引用和真实来源对上，由人来决定</dd></div>
+<div><dt>归属</dt><dd>独立创业公司</dd></div>
+<div><dt>价格</dt><dd>每用户每月 300 美元（Solo）；企业版询价</dd></div>
+<div><dt>资金</dt><dd>最近一次有估值的融资：种子轮 400 万美元，2024 年 3 月（Sacra）</dd></div>
+<div class="links"><dt>来源</dt><dd><a href="https://clearbrief.com/">clearbrief.com</a>，<a href="https://sacra.com/c/clearbrief/">sacra.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<h2 id="part-5">资料来源和局限</h2>
+<ul>
+<li>资料是我和 Anthropic 的 AI agent 一起查的，对比表里也有 Anthropic 的产品。来源都附在表格里，点开名称就能看到。</li>
+<li>引用的论文大多是预印本，不少作者测的就是自己做的系统。研究都是近六个月的，另有两个较早的链接只用来解释概念，没有引用里面的数字。</li>
+<li>价格和功能以 2026 年 12 月 29 日为准。入选的公司和项目，要么资金多，要么用的人多，要么做法很特别，规模小的好产品难免有遗漏。</li>
+</ul>
+</div>
+</article>
+<ol class="column contents" aria-label="接着读">
+<li>
+<div class="text">
+<h2><a href="/zh/articles/ai-industry-framework/">从问题出发，看懂 AI 行业</a></h2>
+<p>先列问题，再看进展、比方案、追踪资金。一套四层框架，附互动导图。</p>
+</div>
+<time datetime="2026-12-28">2026-12-28</time>
+</li>
+<li>
+<div class="text">
+<h2><a href="/zh/articles/cut-cloud-bill-with-ai-agents/">我用 AI agent 把 Google Cloud 账单降了 79%</a></h2>
+<p>每周从 53.69 美元降到 11.09 美元：先让 agent 做一次只读审计，再改五处。附提示词。</p>
+</div>
+<time datetime="2026-12-15">2026-12-15</time>
+</li>
+</ol>
+
+</main>
+<footer>
+<nav aria-label="频道">
+<a href="https://www.youtube.com/@UltimateMLE" rel="me">YouTube</a>
+<a href="https://www.instagram.com/ultimate.mle/" rel="me">Instagram</a>
+<a href="https://www.threads.com/@ultimate.mle" rel="me">Threads</a>
+<a href="/zh/feed.xml">RSS</a>
+</nav>
+</footer>
+</body>
+</html>

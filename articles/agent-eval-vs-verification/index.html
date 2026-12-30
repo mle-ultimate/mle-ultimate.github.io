@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FMeoFzUFWY0mxSuXU0HmKSNke600RqtgS8ZiRJeZepE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>Agent Eval vs. Verification: How Each Is Done</title>
+<meta name="description" content="Eval tells you how often an AI agent is right. Verification tells you whether to use this one result. How each is done, with cases, studies and 41 players compared.">
+<link rel="canonical" href="https://mle-ultimate.github.io/articles/agent-eval-vs-verification/">
+<link rel="alternate" hreflang="en" href="https://mle-ultimate.github.io/articles/agent-eval-vs-verification/">
+<link rel="alternate" hreflang="zh-Hans" href="https://mle-ultimate.github.io/zh/articles/agent-eval-vs-verification/">
+<link rel="alternate" hreflang="x-default" href="https://mle-ultimate.github.io/articles/agent-eval-vs-verification/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="UltimateMLE">
+<meta property="og:title" content="Agent Eval vs. Verification: How Each Is Done">
+<meta property="og:description" content="Eval tells you how often an AI agent is right. Verification tells you whether to use this one result. How each is done, with cases, studies and 41 players compared.">
+<meta property="og:url" content="https://mle-ultimate.github.io/articles/agent-eval-vs-verification/">
+<meta property="og:image" content="https://mle-ultimate.github.io/media/agent-eval-vs-verification/share-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="article:published_time" content="2026-12-30">
+<meta property="article:modified_time" content="2026-12-30">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://mle-ultimate.github.io/#brand",
+   "name": "UltimateMLE",
+   "url": "https://mle-ultimate.github.io/",
+   "logo": "https://mle-ultimate.github.io/assets/img/icon.png",
+   "sameAs": [
+    "https://www.youtube.com/@UltimateMLE",
+    "https://www.instagram.com/ultimate.mle/",
+    "https://www.threads.com/@ultimate.mle"
+   ]
+  },
+  {
+   "@type": "BlogPosting",
+   "@id": "https://mle-ultimate.github.io/articles/agent-eval-vs-verification/#article",
+   "headline": "Agent Eval and Verification",
+   "description": "Eval tells you how often an AI agent is right. Verification tells you whether to use this one result. How each is done, with cases, studies and 41 players compared.",
+   "url": "https://mle-ultimate.github.io/articles/agent-eval-vs-verification/",
+   "mainEntityOfPage": "https://mle-ultimate.github.io/articles/agent-eval-vs-verification/",
+   "inLanguage": "en",
+   "datePublished": "2026-12-30",
+   "dateModified": "2026-12-30",
+   "image": "https://mle-ultimate.github.io/media/agent-eval-vs-verification/share-en.png",
+   "author": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   },
+   "publisher": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "UltimateMLE",
+     "item": "https://mle-ultimate.github.io/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Agent Eval and Verification",
+     "item": "https://mle-ultimate.github.io/articles/agent-eval-vs-verification/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="UltimateMLE" href="/feed.xml">
+<link rel="icon" href="/assets/img/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/icon.png">
+<link rel="preload" href="/assets/theme/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/theme/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=3a9ab4ca">
+<link rel="stylesheet" href="/media/agent-eval-vs-verification/players.css?v=f87e79d4">
+<script src="/assets/site.js?v=0ce68069" type="module"></script>
+<script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*feed.xml"}}]}, "eagerness": "moderate"}]}
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<a class="mark" href="/">UltimateMLE</a>
+<nav aria-label="Site">
+<a href="/writing/" aria-current="true">Writing</a>
+<a href="/about/">About</a>
+<a href="/zh/articles/agent-eval-vs-verification/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<header class="opening">
+<div class="column text">
+<h1>Agent Eval and Verification</h1>
+<p class="byline">By UltimateMLE, <time datetime="2026-12-30">2026-12-30</time></p>
+
+
+</div>
+</header>
+<div class="column body">
+<nav class="rail" aria-label="On this page">
+<details class="jump">
+<summary>On this page</summary>
+<ol>
+<li><a href="#part-1">How Eval Works</a></li>
+<li><a href="#part-2">How Verification Works</a></li>
+<li><a href="#part-3">What to Do</a></li>
+<li><a href="#part-4">Reference: 41 Players Compared</a></li>
+<li><a href="#part-5">How Far to Trust This Article</a></li>
+</ol>
+</details>
+</nav>
+<p>Say you use an AI agent to plan trips. It has done well on 90% of your test trips. This morning it hands you a plan for Lisbon. Should you book it?</p>
+<p>The 90% can't tell you. If your test trips look like your real ones, about one plan in ten will have something wrong, and the score doesn't say which. To know about this plan, you have to check this plan.</p>
+<p>So there are two problems here:</p>
+<ul>
+<li><strong>Evaluation, or eval,</strong> asks how reliable the agent is. You give it many tasks, judge every result and get a success rate.</li>
+<li><strong>Verification</strong> asks whether you can use this one result. You accept it, send it back, or decide you can't tell.</li>
+</ul>
+<p>This article is about how people do each of them. If you only want the advice, go to "What to Do" near the end.</p>
+<h2 id="part-1">How Eval Works</h2>
+<p>Every eval has to settle two things: what counts as right, and who judges.</p>
+<h3>What counts as right</h3>
+<p>I sort tasks by how much of the answer you can write down before the agent starts.</p>
+<ol>
+<li><strong>You can write the answer.</strong> The flight leaves at 9:40. Either the plan says so or it doesn't.</li>
+<li><strong>You can't write the answer, but you can write its conditions.</strong> Many trips would do, as long as they stay under budget and leave an hour between connections.</li>
+<li><strong>You can't define it in advance.</strong> Will this traveler enjoy the trip? Two people with the same budget and dates would want different ones.</li>
+</ol>
+<p>The third kind is mostly about people. Right may depend on the person, as with the trip, or people may only know it when they see it, as with a slogan.</p>
+<p>An answer that comes late still belongs to the first kind. Nobody knows next quarter's sales today, but in three months you can compare the forecast with the real number.</p>
+<p>A quick way to sort a task: ask two people who know the subject to write the standard separately. If they write the same answer, it is the first kind. If they write the same conditions, it is the second. If they agree on neither, it is the third.</p>
+<p>One task often holds all three, and the Lisbon plan does. So sort the parts, then check each part in its own way.</p>
+<h3>Who judges</h3>
+<p>A program, an AI model or a person. That split is <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">common in the field</a>. The three kinds of "right" are my own sorting, close to what software testers call the <a href="https://discovery-pp.ucl.ac.uk/id/eprint/1471263">test oracle problem</a>. Put together, they give nine ways to check:</p>
+<div class="table">
+<table class="prose">
+<thead><tr><th scope="col">What counts as right</th><th scope="col">A program judges</th><th scope="col">An AI judges</th><th scope="col">A person judges</th></tr></thead>
+<tbody>
+<tr><th scope="row"><strong>You can write the answer</strong></th><td data-label="A program judges">Compare with the answer. GAIA does this for short factual questions</td><td data-label="An AI judges">Accept the same answer in other words</td><td data-label="A person judges">An expert marks a sample, to check the other two</td></tr>
+<tr><th scope="row"><strong>You can write the conditions</strong></th><td data-label="A program judges">Check rules, or run tests. Terminal-Bench does this for work in a command line</td><td data-label="An AI judges">Go through a list of criteria. Vals AI does this for legal work</td><td data-label="A person judges">A specialist goes through the list</td></tr>
+<tr><th scope="row"><strong>You can't define it in advance</strong></th><td data-label="A program judges">Watch what users do. Meta predicts how much they will use its assistant</td><td data-label="An AI judges">Guess which result people would prefer</td><td data-label="A person judges">Ask people. Arena collects users' votes</td></tr>
+</tbody>
+</table>
+</div>
+<p>Most tools for testing your own agent, such as LangSmith and Braintrust, support all three judges. They don't decide for you what counts as right.</p>
+<h3>When you can write the answer</h3>
+<p>This is the firmest ground, so use it wherever you can. The weak spot is the program that compares. In an <a href="https://arxiv.org/abs/2608.25654">August study</a>, exact matching rejected 42% of the correct answers, 48 of 115, often because they were worded differently. That is when an AI judge helps: it accepts "twenty to ten in the morning" for 9:40.</p>
+<h3>When you can write the conditions</h3>
+<p>Conditions catch mistakes that a look at the result would miss. In an <a href="https://arxiv.org/abs/2610.25954">October study</a> of simulated customer service, 80% of the runs that reached the right result had skipped or broken a required step. Few teams look for this. In a <a href="https://aliyun.github.io/ai-agent-handbook/en/survey.html">November survey</a> of 256 developers at an Alibaba Cloud event in Hangzhou, 6% automatically checked the steps an agent took.</p>
+<p>Many conditions don't need an AI judge. <a href="https://arxiv.org/abs/2609.00434">One system</a>, tested on customer dialogues in August, settled 81% to 91% of the criteria with rules and small models. For the rest, an AI judge with narrow questions can work. Vals AI <a href="https://arxiv.org/abs/2610.00609">tested three</a> on yes-or-no criteria written by lawyers. They agreed with the lawyers' majority view at least as often as the lawyers agreed with each other. That was on 45 answers, so it is a small test.</p>
+<p>Conditions have two limits:</p>
+<ul>
+<li><strong>You can forget one.</strong> Software tests are conditions, and they let wrong work through. In a <a href="https://arxiv.org/abs/2609.21190">study of fixes</a> written by Claude Opus 4.8, 32% of those that passed every test failed a closer check.</li>
+<li><strong>Some are easy to write and hard to check.</strong> "This summary leaves out nothing important" is a fine condition. To check it, somebody has to read everything the agent read.</li>
+</ul>
+<h3>When you can’t define it in advance</h3>
+<p>Here you can only show people the result and see how they react.</p>
+<ul>
+<li><strong>People compare.</strong> <a href="https://arxiv.org/abs/2608.29696">Ideation Arena</a> had 105 computer scientists choose between AI-written research ideas, more than 6,000 times. No answer key could rank those.</li>
+<li><strong>An AI guesses what people prefer.</strong> In the same study, the best of 14 AI judges matched the experts about 73% of the time, where guessing would get about 51%. The experts often disagreed with each other as well.</li>
+<li><strong>A program watches real use.</strong> <a href="https://arxiv.org/abs/2609.25408">Meta</a> predicts how much people will use a new version of its chat assistant, then compares that with live experiments. Across 113 comparisons, the raw scores pointed the wrong way 31 times. After Meta adjusted them using earlier experiments, that fell to zero.</li>
+</ul>
+<p>Two traps are common. Averages hide people: a plan style that most users like can be wrong for you, so look at each user or group separately. And satisfaction is a poor sign of correctness. In a <a href="https://arxiv.org/abs/2609.12191">September study</a> by Amazon researchers, three people read simulated support chats. Of the ones they scored as satisfying, 58% had failed the task. Use reactions only for the parts you couldn't write down.</p>
+<p>Some of this third kind moves up over time. If a traveler turns down every overnight flight, "no overnight flights" becomes a condition.</p>
+<h3>Which judges people use, and whether they work</h3>
+<div class="table">
+<table class="figures">
+<thead><tr><th scope="col">Judge</th><th scope="col" class="num">Used by</th><th scope="col">Good at</th><th scope="col">Trouble</th></tr></thead>
+<tbody>
+<tr><th scope="row"><strong>A program</strong></th><td class="num" data-label="Used by">38%</td><td data-label="Good at">Anything with a clear right or wrong. Cheap and repeatable</td><td data-label="Trouble">Sees only what you wrote down</td></tr>
+<tr><th scope="row"><strong>An AI</strong></th><td class="num" data-label="Used by">70%</td><td data-label="Good at">Open answers, large volumes</td><td data-label="Trouble">Close calls. In the Amazon study it picked the worse agent in 31% of close pairs</td></tr>
+<tr><th scope="row"><strong>A person</strong></th><td class="num" data-label="Used by">64%</td><td data-label="Good at">Almost anything, and correcting the other two</td><td data-label="Trouble">Slow, costly, and misses things too</td></tr>
+</tbody>
+</table>
+</div>
+<p>"Used by" is the share of teams in <a href="https://www.langchain.com/state-of-agent-engineering?report=2027">LangChain's December survey</a> of more than 1,100 professionals. In Hangzhou, people came first with 57%, then AI with 27% and programs with 23%. The two surveys asked different people in different ways, and both hosts sell tools for this, so read the numbers as rough.</p>
+<p>A second AI is no safe fix on its own. In a <a href="https://arxiv.org/abs/2611.02207">November study</a>, ten models judging whether code was right were correct 53% of the time, whoever had written it. An AI judge earns trust when you compare it with people, or with what happens later.</p>
+<p><a href="https://arxiv.org/abs/2609.30137">Nubank</a>, a bank, does the second. It screens versions of its support agent on simulated customers, then tests the best one live. One version chosen this way raised the share of customers served without a human by about 9 points, and their satisfaction didn't change. The company that makes the simulator co-wrote the paper.</p>
+<h3>Where the tasks come from</h3>
+<p>An eval is only as good as its tasks. They come from three places:</p>
+<ul>
+<li><strong>Experts write them.</strong> Clear and reliable, but slow and expensive.</li>
+<li><strong>They are taken from real work.</strong> SWE-bench uses real problems from GitHub, and your own failures belong here. Closest to life, but public ones can leak into a model's training data.</li>
+<li><strong>A program or an AI makes them up.</strong> Any number you like, but they may not resemble what people ask for.</li>
+</ul>
+<p>Most good test sets mix these, according to a <a href="https://aclanthology.org/2026.findings-acl.1330/">July survey</a> of the field. If you are starting out, begin with your own failures.</p>
+<p>Then run each task more than once. In <a href="https://arxiv.org/abs/2609.33812">one experiment</a>, comparing two agents on three runs each picked the weaker one 28% to 44% of the time. That was a single task, but the lesson is general: the smaller the gap, the more runs you need.</p>
+<h2 id="part-2">How Verification Works</h2>
+<p>Verification works mostly like eval, but with several very important distinctions. The three kinds of "right" and the three judges stay the same. The question changes: eval asks about the agent on average, and verification asks about the plan in front of you. That leads to four differences.</p>
+<h3>You don’t choose the task</h3>
+<p>In an eval you can pick tasks that have answers. In verification the work arrives, and usually nobody knows the answer yet, or you wouldn't have needed the agent. A few parts can still be looked up: Clearbrief, for example, checks each legal citation against the real source.</p>
+<p>For everything else you depend on conditions, so write them before the work starts. The agent can use them too. In the study of code fixes, 80% held up when the agent was given a correct description in plain language, against 58% without one. When the agent wrote its own, 57% did, so somebody else has to supply it. The authors go further: they say only a description that a program can check closes the gap.</p>
+<h3>You can’t average out a mistake</h3>
+<p>If a judge gets one task in fifty wrong, your eval score barely moves. In verification, that one mistake is a bad plan you just booked.</p>
+<p>So let the cost of a mistake decide how hard you check. For code, you can go from reading it, as CodeRabbit mostly does, to running it, as Revyl does, to proving it mathematically, as Harmonic does. Each step gives stronger evidence, takes more work and fits fewer cases.</p>
+<p>Checks miss more than you might expect. In a <a href="https://arxiv.org/abs/2611.02566">November study</a>, the best AI reviewers found about a third of the known defects. Those were eight research setups and one product, and none of them is in the tables below. People miss a lot as well: in a <a href="https://arxiv.org/abs/2610.27801">lab study</a> with 36 of them, 28% resolved a quiet mistake by the agent the first time, and 51% the second time. So when a mistake is expensive, use two different checks.</p>
+<h3>You have to decide before you use it</h3>
+<p>For an eval, you can release the agent to a few users and wait for their reaction. For this one plan, the reaction comes after the trip. That makes the third kind of "right" the hardest one here.</p>
+<p>What you can do is ask earlier. Show a draft, or offer two or three versions. The traveler's answer gives you conditions you couldn't write before, and those you can check. Then book what can be canceled. I found no good study of how well this works.</p>
+<h3>The result decides what happens to this one piece of work</h3>
+<p>An eval score helps you improve the agent. A verification result sends this plan somewhere: accept it, send it back, fix it, or pass it to a person because the check can't tell.</p>
+<p>That last option matters more than it seems. A <a href="https://arxiv.org/abs/2609.02095">September study</a> compared two agents on medical audit cases. On their own, both were right about 73% of the time. Each also said how sure it was, and the least certain cases went to a person. To reach the same target together with people, one needed them to look at 39% of its cases, the other at 30%. The second agent's doubts were a better guide, and a success rate alone would have hidden that. The study assumed that the people would be right 90% of the time.</p>
+<p>An agent's doubts are useful for deciding what a person looks at. They don't replace the check.</p>
+<h2 id="part-3">What to Do</h2>
+<p>Start the same way whatever your role: split the task into parts, and ask of each part whether you can write the answer, write the conditions, or neither.</p>
+<p><strong>If you use agents that someone else built,</strong> you mostly need verification. Before you hand over a task, write down two or three conditions the result must meet. Look up the facts that can be looked up. For matters of taste, ask for a draft or a few options first. Spend most of your checking time where a mistake would be expensive.</p>
+<p><strong>If you build agents,</strong> you need both. Start your eval with your own real failures. Use programs for everything with a clear right or wrong, an AI judge for the rest, and people to check the AI judge. Check the steps that are required, such as asking for consent, and leave the rest of the route to the agent. When you can, compare your scores with what happens in real use. Let your agent say "I'm not sure", and measure how often its doubts are right before you rely on them.</p>
+<p><strong>If you lead a team that is adopting agents,</strong> decide who writes the conditions and who signs off. That is usually someone who knows the refund policy or the accounts, and it may not be an engineer. When a vendor shows you a score, ask what counted as right, who judged and how many runs it took.</p>
+<p><strong>If you are choosing where to work or invest,</strong> look at the third kind. Almost everything I found for verification checks conditions, and most of it checks code. For work that can't be defined in advance, I came across hardly anything. A company that collects its users' reactions can turn them into conditions that nobody else has. That is my reading, and I haven't tested it.</p>
+<h2 id="part-4">Reference: 41 Players Compared</h2>
+<h3>Who scores models for everyone</h3>
+<p>Ask first who pays. METR takes no money from AI companies, and the government institutes run on taxes. Arena and Vals AI sell to the labs they rank. Mercor and Surge AI sell those labs training data. Meta owns a reported 49% of Scale AI.</p>
+<p>Use these scores for a shortlist, then test on your own work. A <a href="https://arxiv.org/abs/2612.04148">December study</a> of 48 models found that a model's rank on one agent benchmark says little about its rank on another.</p>
+<div data-piece="scores" role="group" aria-label="Comparison of eleven groups that publish scores for models and agents">
+<div data-piece="players" data-script="/media/agent-eval-vs-verification/players.js?v=e726fff3" role="group" aria-label="Who scores models and agents for everyone. Open a name for how it judges, price, funding and sources.">
+<table data-part="scores">
+<caption>Who scores models and agents for everyone. Open a name for how it judges, price, funding and sources.</caption>
+<thead><tr><th scope="col">Who</th><th scope="col">Strength</th><th scope="col">Weakness</th><th scope="col">Best for</th></tr></thead>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Arena (formerly LMArena)</span><span class="focus">Which model or agent real users prefer, and whether agents misbehave</span></th>
+<td data-label="Strength">Judged on real users&#39; tasks: 7 million agent sessions in under five months <span class="basis">(its own claim)</span></td>
+<td data-label="Weakness">The labs it ranks are also paying customers, and may test several versions in private first</td>
+<td data-label="Best for">Checking user preference and behavior on open-ended work</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Blind votes between two answers, signals from real agent sessions, and an AI judge for misbehavior</dd></div>
+<div><dt>Owner</dt><dd>Independent company (Arena Intelligence Inc.), venture-backed</dd></div>
+<div><dt>Price</dt><dd>Public leaderboards free; private evaluations sold by volume of votes and prompts; ranking code and part of the data open</dd></div>
+<div><dt>Money</dt><dd>Series B, $200M at $3.1B valuation, 2026-10-08 (before that: $150M Series A at $1.7B, 2026-01-06)</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://arena.ai/blog/series-b">arena.ai</a>, <a href="https://arena.ai/blog/policy/">arena.ai</a>, <a href="https://sacra.com/c/lmarena/">sacra.com</a>, <a href="https://arena.ai/faq">arena.ai</a>, <a href="https://arena.ai/blog/ai-alignment-index">arena.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Artificial Analysis</span><span class="focus">One comparable score, price and speed for almost every model</span></th>
+<td data-label="Strength">Same setup for every model, with cost and speed; model providers cannot pay for results <span class="basis">(its own claim)</span></td>
+<td data-label="Weakness">Refused to show Epoch AI the grading prompt behind its office-work score, even confidentially <span class="basis">(independent test)</span></td>
+<td data-label="Best for">Shortlisting models by quality, cost and speed</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Runs every test itself with the same setup, three times; code checks or AI judges</dd></div>
+<div><dt>Owner</dt><dd>Independent company, private investors</dd></div>
+<div><dt>Price</dt><dd>Main leaderboards free; Pro $416 per month per seat with yearly billing; Enterprise custom</dd></div>
+<div><dt>Money</dt><dd>Named backers include Nat Friedman, Daniel Gross and Andrew Ng; no confirmed round size, trackers contradict each other</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://artificialanalysis.ai/pricing">artificialanalysis.ai</a>, <a href="https://artificialanalysis.ai/evaluations/terminalbench-4-1">artificialanalysis.ai</a>, <a href="https://epoch.ai/benchmarks/gdpval-aa/review">epoch.ai</a>, <a href="https://artificialanalysis.ai/about">artificialanalysis.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Vals AI</span><span class="focus">Models and agents on legal, finance, health and coding work</span></th>
+<td data-label="Strength">Test questions stay private, so they are harder to leak into training data <span class="basis">(its own claim)</span></td>
+<td data-label="Weakness">Sells to the labs it ranks, and outsiders can&#39;t check its private questions for errors <span class="basis">(my reading)</span></td>
+<td data-label="Best for">Choosing a model for law, finance or code</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Runs private, expert-built task sets three times; code checks and rubrics</dd></div>
+<div><dt>Owner</dt><dd>Independent company, venture-backed</dd></div>
+<div><dt>Price</dt><dd>Results free; Vals Smith (test built from your own GitHub repo) starts with 120 free credits; company contracts negotiated, no public price list</dd></div>
+<div><dt>Money</dt><dd>Series A, $40M at $400M valuation, led by a16z, 2026-08-13</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://www.vals.ai/news/series-a">vals.ai</a>, <a href="https://www.vals.ai/methodology">vals.ai</a>, <a href="https://sacra.com/c/vals-ai/">sacra.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Epoch AI</span><span class="focus">Tracking AI progress, and checking whether other people&#39;s tests are sound</span></th>
+<td data-label="Strength">Audits other people&#39;s tests: of 38 reviewed, it rated 16 “Flawed” and 11 “Verified”. Lists its funders</td>
+<td data-label="Weakness">Still does contract work for OpenAI and Google DeepMind</td>
+<td data-label="Best for">Deciding whether a published score deserves trust</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Samples a test&#39;s tasks, counts scoring errors, publishes Verified, Flawed or Not enough info</dd></div>
+<div><dt>Owner</dt><dd>US nonprofit, 501(c)(3)</dd></div>
+<div><dt>Price</dt><dd>Free, Creative Commons Attribution license</dd></div>
+<div><dt>Money</dt><dd>Donations: $22.7M general support from Coefficient Giving, October 2026</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://epoch.ai/benchmarks/reviews">epoch.ai</a>, <a href="https://epoch.ai/about/transparency">epoch.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">METR</span><span class="focus">How long agents can work alone, and the risk of losing control of them</span></th>
+<td data-label="Strength">Takes no money from AI companies or donations from their staff; tests some models before release <span class="basis">(its own claim)</span></td>
+<td data-label="Weakness">Only 9% of its task-time estimates come from people doing the task; labs give it free usage</td>
+<td data-label="Best for">Judging long unsupervised work and cheating risk</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Compares agents with human completion times; reads transcripts for cheating</dd></div>
+<div><dt>Owner</dt><dd>Nonprofit, funded by donations</dd></div>
+<div><dt>Price</dt><dd>Reports free; no product for outside teams to buy (my reading)</dd></div>
+<div><dt>Money</dt><dd>About $71M in donation commitments over six months, announced 2026-08-14</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://metr.org/blog/2026-08-14-funding-update/">metr.org</a>, <a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/">metr.org</a>, <a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card">anthropic.com</a>, <a href="https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/">metr.org</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Government institutes (UK AISI, US CAISSI)</span><span class="focus">National security risks: cyber attack, biology, chemistry, loss of control</span></th>
+<td data-label="Strength">Taxpayer-funded, with access to unreleased models; UK AISI publishes some testing tools as open source</td>
+<td data-label="Weakness">US agreements with labs are voluntary; neither offers a general ranking for buyers <span class="basis">(my reading)</span></td>
+<td data-label="Best for">Security teams judging misuse and cyber risk</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Expert-built attack simulations, some before release; people and AI model monitors read the logs</dd></div>
+<div><dt>Owner</dt><dd>UK: part of the Cabinet Office. US: part of NIST; called CAISI until autumn 2026</dd></div>
+<div><dt>Price</dt><dd>Reports free; UK Inspect testing tool is open source</dd></div>
+<div><dt>Money</dt><dd>UK AISI: £66M per financial year. US CAISSI: budget not found</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://www.aisi.gov.uk/about">aisi.gov.uk</a>, <a href="https://www.aisi.gov.uk/blog/letter-to-prime-minister-andy-burnham-from-ai-security-institute-29-november-2026">aisi.gov.uk</a>, <a href="https://www.nist.gov/caissi">nist.gov</a>, <a href="https://www.aisi.gov.uk/blog/cheating-behaviour-in-frontier-model-evaluations">aisi.gov.uk</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Terminal-Bench (Manifest)</span><span class="focus">Agents doing long computer work through a command line</span></th>
+<td data-label="Strength">Everything can be inspected and rerun; tasks and graders get versioned fixes like software</td>
+<td data-label="Weakness">Epoch found scoring defects in 30 of 66 tasks in version 4.0, and answers have leaked online <span class="basis">(independent test)</span></td>
+<td data-label="Best for">Teams building coding or terminal agents</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>66 public tasks, each graded by test code; official board runs five times</dd></div>
+<div><dt>Owner</dt><dd>Started as a Stanford and Laude Institute project; its team formed the company Manifest in 2026</dd></div>
+<div><dt>Price</dt><dd>Tasks and Harbor framework free and open source; Harbor Hub is the hosted product, price not published in the launch post</dd></div>
+<div><dt>Money</dt><dd>Manifest seed round, $60M, led by a16z and Laude Ventures, 2026-12-15</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://www.manifest.sh/">manifest.sh</a>, <a href="https://epoch.ai/benchmarks/terminal-bench-4/review">epoch.ai</a>, <a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card">anthropic.com</a>, <a href="https://www.tbench.ai/news/terminal-bench-4-1">tbench.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Scale AI</span><span class="focus">Expert-written tests for coding, office, science and safety work</span></th>
+<td data-label="Strength">More than 20 public leaderboards; some tasks stay private to limit leaks <span class="basis">(its own claim)</span></td>
+<td data-label="Weakness">Meta owns a reported 49%; Epoch rates its best-known coding test “Flawed”, with 30% or more of tasks broken <span class="basis">(independent test)</span></td>
+<td data-label="Best for">Large organizations buying custom tests plus expert labor</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Expert-written tasks; code tests or graders; most boards show error margins</dd></div>
+<div><dt>Owner</dt><dd>Private company; Meta holds a reported 49% non-voting stake</dd></div>
+<div><dt>Price</dt><dd>Leaderboards free; data and evaluation services by contract</dd></div>
+<div><dt>Money</dt><dd>Meta paid about $14.3B for its stake, June 2025, valuing Scale above $29B</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://ctol.digital/news/scale-ai-frontier-data-job-cuts-training-economics-enterprise-ai/">ctol.digital</a>, <a href="https://labs.scale.com/leaderboard">labs.scale.com</a>, <a href="https://labs.scale.com/leaderboard/swe_bench_pro">labs.scale.com</a>, <a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/">openai.com</a>, <a href="https://epoch.ai/benchmarks/swe-bench-pro/review">epoch.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Mercor</span><span class="focus">Banking, consulting and law tasks written by professionals</span></th>
+<td data-label="Strength">Its agent test was rated “Verified” by Epoch: errors could affect at most 11% of sampled tasks <span class="basis">(independent test)</span></td>
+<td data-label="Weakness">A reported 91% of revenue came from model companies; some customers paused work after a hack <span class="basis">(news report)</span></td>
+<td data-label="Best for">Hiring professionals to write and grade tasks</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Experts write tasks and criteria; one AI judge checks each criterion; three runs</dd></div>
+<div><dt>Owner</dt><dd>Private company, venture-backed; a hiring marketplace turned training-data supplier</dd></div>
+<div><dt>Price</dt><dd>APEX-Agents tasks downloadable from Hugging Face after sharing contact details; expert work by contract</dd></div>
+<div><dt>Money</dt><dd>Series D, $750M at $20B valuation, 2026-11-10</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://dealroom.co/news/171271-mercor-raises-750m-series-d-at-20b-valuation-to-push-into-enterprise-ai/">dealroom.co</a>, <a href="https://epoch.ai/benchmarks/apex-agents-1-1/review">epoch.ai</a>, <a href="https://www.esecurityplanet.com/threats/news-mercor-security-incident-anthropic-pause/">esecurityplanet.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Surge AI</span><span class="focus">Everyday professional work: accounting, tax, law, writing, coding</span></th>
+<td data-label="Strength">Accounting test with 50 assignments written by experts; passing needs 95% of the criteria</td>
+<td data-label="Weakness">Sells training data to the labs it ranks; training on its tasks raises scores on its own test <span class="basis">(its own claim)</span></td>
+<td data-label="Best for">Seeing where agents fail at routine office work</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Experts write tasks and grading lists; some boards use expert readers</dd></div>
+<div><dt>Owner</dt><dd>Private company, about 75% owned by its founder; no outside funding on record</dd></div>
+<div><dt>Price</dt><dd>Leaderboards free; full accounting task set on request; expert work by contract</dd></div>
+<div><dt>Money</dt><dd>No funding round on record; Forbes estimate implies about $24B, September 2025</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://dealroom.co/charts/surge-ai-deep-dive">dealroom.co</a>, <a href="https://surgehq.ai/blog/tuesday-frontier-work-index">surgehq.ai</a>, <a href="https://benchlm.ai/md/benchmarks/dayjob-accounting.md">benchlm.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Model makers themselves</span><span class="focus">Safety and ability checks published when a model is released</span></th>
+<td data-label="Strength">Only they can search their training data for leaked answers. Anthropic reported 12 leaked tasks of 66 in Terminal-Bench <span class="basis">(its own claim)</span></td>
+<td data-label="Weakness">They choose the tests, settings and tools for their own product <span class="basis">(my reading)</span></td>
+<td data-label="Best for">Reading known risks before adopting a new model</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Mostly in-house runs of public and private tests, plus invited outside testers</dd></div>
+<div><dt>Owner</dt><dd>The companies being graded</dd></div>
+<div><dt>Price</dt><dd>Free PDF or web page with each release</dd></div>
+<div><dt>Money</dt><dd>Not applicable: paid for by the model maker</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card">anthropic.com</a>, <a href="https://deploymentsafety.openai.com/gpt-6-3-astra">deploymentsafety.openai.com</a>, <a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/">openai.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<h3>Tools for testing your own agent</h3>
+<p>Four of these twelve changed hands in 2026: Langfuse went to ClickHouse, Galileo to Cisco, Arize to Dynatrace for $915 million, and Promptfoo to OpenAI. A tool that many people use to compare models now belongs to a company that makes them.</p>
+<div data-piece="tools" role="group" aria-label="Comparison of twelve tools for testing your own agent">
+<div data-piece="players" data-script="/media/agent-eval-vs-verification/players.js?v=e726fff3" role="group" aria-label="Tools for testing your own agent. Open a name for how it judges, price, funding and sources.">
+<table data-part="tools">
+<caption>Tools for testing your own agent. Open a name for how it judges, price, funding and sources.</caption>
+<thead><tr><th scope="col">Who</th><th scope="col">Strength</th><th scope="col">Weakness</th><th scope="col">Best for</th></tr></thead>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">LangSmith (LangChain)</span><span class="focus">Build, run, record and evaluate agents on one platform</span></th>
+<td data-label="Strength">Checks the order of an agent&#39;s tool calls without an AI judge; also sells the runtime around it</td>
+<td data-label="Weakness">Closed; running it yourself needs the Enterprise plan, and the Plus plan charges per person</td>
+<td data-label="Best for">Teams already building with LangChain or LangGraph</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Code checks, AI judges, human review; tool-call path matched against a reference</dd></div>
+<div><dt>Owner</dt><dd>LangChain Inc., independent, venture-backed</dd></div>
+<div><dt>Price</dt><dd>Free: 1 seat, 5k traces/month. Plus: $39/seat/month, 10k traces. Enterprise: custom.</dd></div>
+<div><dt>Money</dt><dd>$300M Series C at $3B valuation, led by CapitalG, 2026-11-13</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://www.langchain.com/blog/series-c">langchain.com</a>, <a href="https://docs.langchain.com/langsmith/trajectory-evals">docs.langchain.com</a>, <a href="https://docs.langchain.com/langsmith/self-hosted">docs.langchain.com</a>, <a href="https://www.langchain.com/pricing">langchain.com</a>, <a href="https://ergini.com/blog/llm-evaluation-framework">ergini.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Braintrust</span><span class="focus">Compare agent versions as experiments before release, then score live traffic</span></th>
+<td data-label="Strength">Unlimited users on every plan; each experiment is a fixed snapshot, so versions stay comparable</td>
+<td data-label="Weakness">Closed; keeping data in your own cloud needs the Enterprise plan</td>
+<td data-label="Best for">Product teams comparing prompts, models and agent versions often</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Code scorers, AI judges, human review; results saved as unchangeable experiment snapshots</dd></div>
+<div><dt>Owner</dt><dd>Independent, venture-backed</dd></div>
+<div><dt>Price</dt><dd>Free: 1 GB, 10k scores. Pro: $249/month, 5 GB, 50k scores. Enterprise: custom.</dd></div>
+<div><dt>Money</dt><dd>$80M Series B at $800M post-money valuation, led by ICONIQ, February 2026</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://research.contrary.com/company/braintrust">research.contrary.com</a>, <a href="https://docs.braintrust.dev/evaluate">docs.braintrust.dev</a>, <a href="https://www.braintrust.dev/pricing">braintrust.dev</a>, <a href="https://docs.braintrust.dev/admin/self-hosting">docs.braintrust.dev</a>, <a href="https://www.evalshift.dev/blog/best-llm-evaluation-tools">evalshift.dev</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Arize AX and Phoenix</span><span class="focus">Trace and evaluate agents: Phoenix self-hosted, AX as paid managed service</span></th>
+<td data-label="Strength">Phoenix is free to run yourself, and you can move to the paid AX without redoing the setup <span class="basis">(its own claim)</span></td>
+<td data-label="Weakness">Now owned by a monitoring company; Phoenix&#39;s license doesn&#39;t let you offer it as a hosted service</td>
+<td data-label="Best for">Teams that want to start free on their own servers</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>AI judges, small models or code, on single steps or whole conversations</dd></div>
+<div><dt>Owner</dt><dd>Dynatrace (NYSE: DT), acquisition completed October 2026</dd></div>
+<div><dt>Price</dt><dd>Phoenix: free to self-host (Elastic License 2.0). AX: free 25k spans; Pro $50/month, 50k spans; Enterprise custom.</dd></div>
+<div><dt>Money</dt><dd>Bought by Dynatrace for $915M; signed 2026-08-13, completed October 2026</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://www.dynatrace.com/news/press-release/dynatrace-to-acquire-arize/">dynatrace.com</a>, <a href="https://www.dynatrace.com/news/blog/dynatrace-completes-acquisition-of-arize/">dynatrace.com</a>, <a href="https://arize.com/docs/phoenix/resources/frequently-asked-questions/what-is-the-difference-between-phoenix-and-arize">arize.com</a>, <a href="https://arize.com/docs/phoenix/evaluation/llm-evals">arize.com</a>, <a href="https://arize.com/docs/phoenix/self-hosting/license">arize.com</a>, <a href="https://arize.com/pricing/">arize.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Langfuse</span><span class="focus">Open-source recording and scoring of agent runs, plus prompt management</span></th>
+<td data-label="Strength">Open source with no usage limits when you run it yourself; only admin features need a license</td>
+<td data-label="Weakness">Admin and security features need a paid license, even on your own servers</td>
+<td data-label="Best for">Teams that must keep records on their own servers</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>AI judges or your own code, on live traffic and test sets</dd></div>
+<div><dt>Owner</dt><dd>ClickHouse (private database company), bought January 2026</dd></div>
+<div><dt>Price</dt><dd>Self-host free (MIT). Cloud: free 50k units; Core $29/month; Pro $199/month; Enterprise $2,499/month.</dd></div>
+<div><dt>Money</dt><dd>Bought by ClickHouse, announced 2026-01-16; price not disclosed</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://clickhouse.com/blog/clickhouse-acquires-langfuse-open-source-llm-observability">clickhouse.com</a>, <a href="https://research.contrary.com/company/braintrust">research.contrary.com</a>, <a href="https://langfuse.com/handbook/chapters/open-source">langfuse.com</a>, <a href="https://langfuse.com/docs/evaluation/evaluation-methods/code-evaluators">langfuse.com</a>, <a href="https://langfuse.com/pricing">langfuse.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Promptfoo</span><span class="focus">Local command-line tests plus security attacks (red teaming) for agents</span></th>
+<td data-label="Strength">Open source, runs on your machine, tests models from any provider, and can simulate attacks</td>
+<td data-label="Weakness">Owned by OpenAI, whose models it also tests; made for testing before release <span class="basis">(my reading)</span></td>
+<td data-label="Best for">Developers comparing models or testing security before release</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Pass/fail assertions: exact rules, code, AI-graded rubrics, tool order and arguments</dd></div>
+<div><dt>Owner</dt><dd>OpenAI (deal announced 2026-03-09; Promptfoo now says it is &#34;part of OpenAI&#34;)</dd></div>
+<div><dt>Price</dt><dd>Community: free, 10k attack probes/month. Enterprise and on-premise: custom.</dd></div>
+<div><dt>Money</dt><dd>Bought by OpenAI, price not disclosed; last valued at $86M (July 2025)</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://www.promptfoo.dev/about/">promptfoo.dev</a>, <a href="https://raw.githubusercontent.com/promptfoo/promptfoo/main/README.md">raw.githubusercontent.com</a>, <a href="https://www.promptfoo.dev/docs/configuration/expected-outputs/">promptfoo.dev</a>, <a href="https://developers.openai.com/api/docs/deprecations">developers.openai.com</a>, <a href="https://www.evalshift.dev/blog/best-llm-evaluation-tools">evalshift.dev</a>, <a href="https://finance.yahoo.com/news/openai-acquires-promptfoo-secure-ai-174904138.html">finance.yahoo.com</a>, <a href="https://www.promptfoo.dev/pricing/">promptfoo.dev</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">DeepEval / Confident AI</span><span class="focus">Unit tests for agents in Python, with a paid platform on top</span></th>
+<td data-label="Strength">Fails a build the way a normal unit test does; AWS and MLflow offer its checks too</td>
+<td data-label="Weakness">Shared results and live monitoring need the paid platform; its free plan allows 5 test runs a week</td>
+<td data-label="Best for">Python teams that want ready-made checks</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>More than 50 ready-made checks, mostly AI judges, run like unit tests</dd></div>
+<div><dt>Owner</dt><dd>Confident AI, independent, seed-funded</dd></div>
+<div><dt>Price</dt><dd>DeepEval: free (Apache-2.0), you pay for judge model calls. Confident AI: free; Starter $200/month; Team $2,000/month; Enterprise custom.</dd></div>
+<div><dt>Money</dt><dd>$2.2M seed, 2025; no later round found</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://deepeval.com/docs/introduction">deepeval.com</a>, <a href="https://deepeval.com/docs/metrics-task-completion">deepeval.com</a>, <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/third-party-evaluators.html">docs.aws.amazon.com</a>, <a href="https://www.confident-ai.com/pricing">confident-ai.com</a>, <a href="https://www.evalshift.dev/blog/best-llm-evaluation-tools">evalshift.dev</a>, <a href="https://www.confident-ai.com/blog/how-i-closed-confident-ais-2-2m-seed-round-in-5-days">confident-ai.com</a>, <a href="https://ergini.com/blog/llm-evaluation-framework">ergini.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Splunk Agent Observability (formerly Galileo)</span><span class="focus">Record and score all of an agent&#39;s live work</span></th>
+<td data-label="Strength">Small judge models are priced to score all live work, where others score samples <span class="basis">(its own claim)</span></td>
+<td data-label="Weakness">Closed; Essentials edition excludes agent evaluation, so it needs Premier or a separate Agent Observability plan</td>
+<td data-label="Best for">Large companies already running Splunk</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Splunk&#39;s own small judge models (Eval-G1), larger AI judges, or code rules</dd></div>
+<div><dt>Owner</dt><dd>Cisco, through Splunk; acquisition completed 2026-05-22</dd></div>
+<div><dt>Price</dt><dd>From $100/month per 1.2M spans a year, billed annually; or in Premier at $150/host/month. Free edition up to 15 hosts. Self-hosting available.</dd></div>
+<div><dt>Money</dt><dd>Bought by Cisco, completed 2026-05-22; price not disclosed; had raised $68.1M</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://blogs.cisco.com/news/cisco-announces-the-intent-to-acquire-galileo">blogs.cisco.com</a>, <a href="https://www.splunk.com/en_us/products/agent-observability.html">splunk.com</a>, <a href="https://www.splunk.com/en_us/products/pricing.html">splunk.com</a>, <a href="https://docs.galileo.ai/concepts/metrics/overview">docs.galileo.ai</a>, <a href="https://research.contrary.com/company/braintrust">research.contrary.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">MLflow (managed on Databricks)</span><span class="focus">Evals next to the records of machine-learning models</span></th>
+<td data-label="Strength">Open source, and runs checks from several other eval libraries in one place</td>
+<td data-label="Weakness">Its AI judge gave a verdict without opening the record in 72 of 75 runs (v3.16.0) <span class="basis">(test by the author of a rival system)</span></td>
+<td data-label="Best for">Teams that already use Databricks or MLflow</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>AI judges and code checks on recorded runs</dd></div>
+<div><dt>Owner</dt><dd>Open-source project under the Linux Foundation; Databricks sells the managed version</dd></div>
+<div><dt>Price</dt><dd>MLflow: free (Apache 2.0). Databricks: usage-billed; eval price not confirmed.</dd></div>
+<div><dt>Money</dt><dd>Databricks raised $4B at a $236B valuation, 2026-12-16 (whole company, not this product)</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://mlflow.org/">mlflow.org</a>, <a href="https://mlflow.org/docs/latest/genai/eval-monitor/scorers/third-party/">mlflow.org</a>, <a href="https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/">docs.databricks.com</a>, <a href="https://arxiv.org/abs/2612.29465">arxiv.org</a>, <a href="https://arxiv.org/html/2612.29465">arxiv.org</a>, <a href="https://siliconangle.com/2026/12/16/databricks-raises-4b-following-latest-revenue-growth-milestone/">siliconangle.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Opik (Comet)</span><span class="focus">Open-source recording and testing of agents, in the cloud or on your servers</span></th>
+<td data-label="Strength">Open source, same code in the cloud and on your servers; the paid cloud is $19 a month, not per person</td>
+<td data-label="Weakness">Self-hosted version has no user management, so shared team access control needs the Comet cloud</td>
+<td data-label="Best for">Teams wanting a permissive license and a low bill</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Fixed-rule metrics and AI judges; pass/fail test suites</dd></div>
+<div><dt>Owner</dt><dd>Comet ML, independent, venture-backed</dd></div>
+<div><dt>Price</dt><dd>Self-host free (Apache 2.0). Cloud: free 25k spans/month; Pro $19/month, 100k spans, 50 users; Enterprise custom.</dd></div>
+<div><dt>Money</dt><dd>$50M Series B, 2021-11-18; about $70M in total; no later round found</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://www.comet.com/site/pricing/">comet.com</a>, <a href="https://www.comet.com/docs/opik/evaluation/metrics/overview">comet.com</a>, <a href="https://www.comet.com/docs/opik/self-host/overview">comet.com</a>, <a href="https://www.comet.com/site/about-us/news/press-releases/comet-raises-50-million-series-b-to-accelerate-ml-development-for-the-enterprise/">comet.com</a>, <a href="https://research.contrary.com/company/braintrust">research.contrary.com</a>, <a href="https://hackernoon.com/two-acquisitions-deep-two-still-standing-whats-really-happening-to-open-source-llm-observability">hackernoon.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">AWS AgentCore Evaluations</span><span class="focus">Score agents from their logs, inside AWS</span></th>
+<td data-label="Strength">Checks the order of tool calls with code, no AI judge needed; also hosts checks from open-source libraries</td>
+<td data-label="Weakness">Agent logs must go to Amazon CloudWatch; the judge model and prompt of built-in evaluators cannot be changed</td>
+<td data-label="Best for">Teams whose agents already run on AWS</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>AI judges on sessions, turns or tool calls; code compares tool sequences</dd></div>
+<div><dt>Owner</dt><dd>Amazon Web Services</dd></div>
+<div><dt>Price</dt><dd>No minimum: $0.50 per 1,000 orchestration tasks, plus $0.20 per 1M input and $1.00 per 1M output judge tokens.</dd></div>
+<div><dt>Money</dt><dd>Not applicable (Amazon product)</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/ground-truth-evaluations.html">docs.aws.amazon.com</a>, <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/third-party-evaluators.html">docs.aws.amazon.com</a>, <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/supported-frameworks.html">docs.aws.amazon.com</a>, <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/built-in-evaluators-overview.html">docs.aws.amazon.com</a>, <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/how-it-works-evaluations.html">docs.aws.amazon.com</a>, <a href="https://aws.amazon.com/bedrock/agentcore/pricing/">aws.amazon.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Microsoft Foundry evaluations</span><span class="focus">Quality, safety and attack testing for agents, inside Azure</span></th>
+<td data-label="Strength">Safety checks and simulated attacks sit beside the quality checks</td>
+<td data-label="Weakness">Its whole-task evaluators (completion, adherence, intent) are previews that Microsoft does not recommend for production</td>
+<td data-label="Best for">Azure teams that must show safety testing</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>AI judges give pass/fail on outcomes and tool use; some fixed calculations</dd></div>
+<div><dt>Owner</dt><dd>Microsoft</dd></div>
+<div><dt>Price</dt><dd>Quality evals: you pay tokens on your own judge model, no surcharge. Safety, red-team and playground evals: separate meter; rates not confirmed.</dd></div>
+<div><dt>Money</dt><dd>Not applicable (Microsoft product)</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/agent-evaluators">learn.microsoft.com</a>, <a href="https://learn.microsoft.com/en-us/azure/foundry/concepts/observability">learn.microsoft.com</a>, <a href="https://azure.microsoft.com/en-us/pricing/details/foundryobservability/">azure.microsoft.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Inspect AI</span><span class="focus">Run agents on real tasks in isolated environments and score them</span></th>
+<td data-label="Strength">Agents run in isolated environments, and results come with error margins built in</td>
+<td data-label="Weakness">You write the tasks and run the environments yourself; it doesn&#39;t score live work <span class="basis">(my reading)</span></td>
+<td data-label="Best for">Capability and safety tests where the numbers must hold</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Text matching, your own code or an AI judge</dd></div>
+<div><dt>Owner</dt><dd>UK AI Security Institute (government) and Meridian Labs</dd></div>
+<div><dt>Price</dt><dd>Free (MIT). You pay for model calls and sandbox compute.</dd></div>
+<div><dt>Money</dt><dd>No funding round; publicly developed</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://inspect.aisi.org.uk/">inspect.aisi.org.uk</a>, <a href="https://inspect.aisi.org.uk/metrics.html">inspect.aisi.org.uk</a>, <a href="https://inspect.aisi.org.uk/scorers.html">inspect.aisi.org.uk</a>, <a href="https://www.evalshift.dev/blog/best-llm-evaluation-tools">evalshift.dev</a></dd></div>
+</dl></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<h3>Products that check code</h3>
+<p>The best neutral numbers I found come from <a href="https://codereview.withmartian.com/">Martian</a>, which sells model routing. It tracks public code changes and asks how many of the known issues a reviewer found, and how many of its suggestions led to a change.</p>
+<div class="table">
+<table class="figures">
+<thead><tr><th scope="col">Reviewer</th><th scope="col" class="num">Issues found</th><th scope="col" class="num">Suggestions used</th></tr></thead>
+<tbody>
+<tr><th scope="row">CodeRabbit</th><td class="num" data-label="Issues found">69%</td><td class="num" data-label="Suggestions used">73%</td></tr>
+<tr><th scope="row">GitHub Copilot</th><td class="num" data-label="Issues found">64%</td><td class="num" data-label="Suggestions used">79%</td></tr>
+<tr><th scope="row">Claude (Anthropic)</th><td class="num" data-label="Issues found">62%</td><td class="num" data-label="Suggestions used">73%</td></tr>
+<tr><th scope="row">Bugbot (Cursor)</th><td class="num" data-label="Issues found">59%</td><td class="num" data-label="Suggestions used">84%</td></tr>
+<tr><th scope="row">Greptile</th><td class="num" data-label="Issues found">57%</td><td class="num" data-label="Suggestions used">87%</td></tr>
+<tr><th scope="row">Devin (Cognition)</th><td class="num" data-label="Issues found">56%</td><td class="num" data-label="Suggestions used">75%</td></tr>
+<tr><th scope="row">Codex (OpenAI)</th><td class="num" data-label="Issues found">54%</td><td class="num" data-label="Suggestions used">82%</td></tr>
+<tr><th scope="row">Qodo</th><td class="num" data-label="Issues found">54%</td><td class="num" data-label="Suggestions used">77%</td></tr>
+</tbody>
+</table>
+</div>
+<p>These are the figures the site showed on December 29, 2026, for the month before. Each reviewer saw different code, and the site scores only a sample (140 changes for Copilot), so treat small gaps as ties. Be warier of tests that companies publish about themselves: <a href="https://www.greptile.com/benchmarks">Greptile</a> and <a href="https://momentic.ai/qa-bench">Momentic</a> each come first in their own.</p>
+<div data-piece="code" role="group" aria-label="Comparison of thirteen products that check code">
+<div data-piece="players" data-script="/media/agent-eval-vs-verification/players.js?v=e726fff3" role="group" aria-label="Products that check code. Open a name for how it judges, price, funding and sources.">
+<table data-part="code">
+<caption>Products that check code. Open a name for how it judges, price, funding and sources.</caption>
+<thead><tr><th scope="col">Who</th><th scope="col">Strength</th><th scope="col">Weakness</th><th scope="col">Best for</th></tr></thead>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">CodeRabbit</span><span class="focus">Comments on pull requests; now also runs web apps (Verify)</span></th>
+<td data-label="Strength">Finds the largest share of issues in Martian&#39;s data; works on four code hosts <span class="basis">(independent test)</span></td>
+<td data-label="Weakness">With Claude, the lowest share of suggestions that lead to a change; running it yourself needs 500 or more seats <span class="basis">(independent test)</span></td>
+<td data-label="Best for">Teams on several code hosts wanting broad coverage</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>AI models read the change and the code around it; can also run web apps</dd></div>
+<div><dt>Owner</dt><dd>Independent company, venture-funded</dd></div>
+<div><dt>Price</dt><dd>Pay per review: 26 files cost $2 on Essentials. Public repositories free, with limits</dd></div>
+<div><dt>Money</dt><dd>$143M Series C at $1.5B valuation, 2026-08-12</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://codereview.withmartian.com/">codereview.withmartian.com</a>, <a href="https://docs.coderabbit.ai/platforms">docs.coderabbit.ai</a>, <a href="https://docs.coderabbit.ai/self-hosted/github">docs.coderabbit.ai</a>, <a href="https://docs.coderabbit.ai/verify">docs.coderabbit.ai</a>, <a href="https://www.coderabbit.ai/pricing">coderabbit.ai</a>, <a href="https://www.financialcontent.com/article/bizwire-2026-8-12-coderabbit-raises-143-million-at-15-billion-valuation-and-introduces-agentic-change-management">financialcontent.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Greptile</span><span class="focus">Pull request review sold as independent of every coding agent</span></th>
+<td data-label="Strength">Its suggestions lead to a change most often in Martian&#39;s data; it sells no coding agent <span class="basis">(independent test)</span></td>
+<td data-label="Weakness">Finds fewer issues than CodeRabbit, Copilot or Claude in the same data; running it yourself needs the Enterprise plan <span class="basis">(independent test)</span></td>
+<td data-label="Best for">Teams mixing coding agents that want few false alarms</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>OpenAI and Anthropic models read the change; TREX (beta) runs it</dd></div>
+<div><dt>Owner</dt><dd>Independent company, venture-funded</dd></div>
+<div><dt>Price</dt><dd>$1 per credit, 100 free credits; reviews cost $1, $3 or $10 by level</dd></div>
+<div><dt>Money</dt><dd>$50M Series B at $750M valuation, 2026-10-19</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://codereview.withmartian.com/">codereview.withmartian.com</a>, <a href="https://www.greptile.com/independence">greptile.com</a>, <a href="https://www.greptile.com/trex">greptile.com</a>, <a href="https://www.greptile.com/pricing">greptile.com</a>, <a href="https://www.greptile.com/benchmarks">greptile.com</a>, <a href="https://www.greptile.com/blog/series-b">greptile.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Qodo</span><span class="focus">Code review plus company-wide coding rules</span></th>
+<td data-label="Strength">Can run inside your own network, even without internet; supports five code hosts</td>
+<td data-label="Weakness">Near the bottom of these eight for issues found in Martian&#39;s data, about level with Codex <span class="basis">(independent test)</span></td>
+<td data-label="Best for">Regulated companies that must keep code inside</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Models read the change; review depth set by risk</dd></div>
+<div><dt>Owner</dt><dd>Independent company, venture-funded</dd></div>
+<div><dt>Price</dt><dd>About $1.55 per average review; credit packs from $30 a month</dd></div>
+<div><dt>Money</dt><dd>$70M Series B, 2026-03-30 ($120M in total)</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://docs.qodo.ai/llms.txt">docs.qodo.ai</a>, <a href="https://www.qodo.ai/pricing/">qodo.ai</a>, <a href="https://codereview.withmartian.com/">codereview.withmartian.com</a>, <a href="https://www.qodo.ai/blog/qodo-70m-series-b-shift-to-artificial-wisdom/">qodo.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Bugbot (Cursor, now Grok Build)</span><span class="focus">Bug-focused review tied to the Cursor / Grok Build agent</span></th>
+<td data-label="Strength">Second-highest share of suggestions that lead to a change; can commit fixes itself <span class="basis">(independent test)</span></td>
+<td data-label="Weakness">Skips pull requests above a size limit; its owner also sells the coding agent</td>
+<td data-label="Best for">Teams already coding in Cursor / Grok Build</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Models read the change; Autofix agent can commit fixes</dd></div>
+<div><dt>Owner</dt><dd>Owned by SpaceX since 2026-08-14; Cursor renamed Grok Build 2026-11-30</dd></div>
+<div><dt>Price</dt><dd>Usage-based, from the plan balance; no per-review price in the docs</dd></div>
+<div><dt>Money</dt><dd>Cursor bought by SpaceX for $60B, completed 2026-08-14</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://codereview.withmartian.com/">codereview.withmartian.com</a>, <a href="https://cursor.com/docs/bugbot">cursor.com</a>, <a href="https://thenextweb.com/news/grok-build-cursor-rename-spacexsi-agents-window">thenextweb.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">GitHub Copilot code review</span><span class="focus">Review built into GitHub pull requests</span></th>
+<td data-label="Strength">Already inside GitHub; a company can let its approval count</td>
+<td data-label="Weakness">You cannot choose the model; the docs tell users to add a human review</td>
+<td data-label="Best for">Teams on GitHub wanting no extra supplier</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>GitHub-chosen mix of models reads change and repository; three effort levels</dd></div>
+<div><dt>Owner</dt><dd>Product of GitHub (Microsoft)</dd></div>
+<div><dt>Price</dt><dd>About $0.25 (Lite), $1.50 (Balanced) or $10 (Max) per review</dd></div>
+<div><dt>Money</dt><dd>Part of Microsoft; no separate round</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://docs.github.com/en/copilot/concepts/agents/code-review">docs.github.com</a>, <a href="https://codereview.withmartian.com/">codereview.withmartian.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Claude Code Review (Anthropic)</span><span class="focus">Several agents review a change for bugs that would break production</span></th>
+<td data-label="Strength">Third for issues found in Martian&#39;s data; anyone with Claude Code can run a review by command <span class="basis">(independent test)</span></td>
+<td data-label="Weakness">With CodeRabbit, the lowest share of suggestions that lead to a change; the hosted version is only for GitHub and Team or Enterprise plans <span class="basis">(independent test)</span></td>
+<td data-label="Best for">Claude Team or Enterprise customers on GitHub</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Several agents search; a separate step checks findings before posting</dd></div>
+<div><dt>Owner</dt><dd>Product of Anthropic (model maker)</dd></div>
+<div><dt>Price</dt><dd>Billed on tokens through usage credits; docs give no average price</dd></div>
+<div><dt>Money</dt><dd>Part of Anthropic; no separate round</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://code.claude.com/docs/en/code-review">code.claude.com</a>, <a href="https://code.claude.com/docs/en/code-review-costs">code.claude.com</a>, <a href="https://codereview.withmartian.com/">codereview.withmartian.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Codex code review (OpenAI)</span><span class="focus">Second review pass on serious issues only</span></th>
+<td data-label="Strength">Flags only serious issues, and 82% of its suggestions lead to a change <span class="basis">(independent test)</span></td>
+<td data-label="Weakness">Near the bottom of these eight for issues found, about level with Qodo; not available when you pay by API key <span class="basis">(independent test)</span></td>
+<td data-label="Best for">ChatGPT plan users wanting few, serious comments</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>OpenAI model reads the change and AGENTS.md rules; posts serious issues</dd></div>
+<div><dt>Owner</dt><dd>Product of OpenAI (model maker)</dd></div>
+<div><dt>Price</dt><dd>Included in ChatGPT plans with cloud features; not with API-key use</dd></div>
+<div><dt>Money</dt><dd>Part of OpenAI; no separate round</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://codereview.withmartian.com/">codereview.withmartian.com</a>, <a href="https://developers.openai.com/codex/integrations/github">developers.openai.com</a>, <a href="https://developers.openai.com/codex/pricing">developers.openai.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Devin Review (Cognition)</span><span class="focus">Review page, bug search and optional automatic approval</span></th>
+<td data-label="Strength">Can approve low-risk changes without a person, by a policy you write; covers four code hosts</td>
+<td data-label="Weakness">Middle or lower on both of Martian&#39;s measures; its owner also sells the coding agent <span class="basis">(independent test)</span></td>
+<td data-label="Best for">Teams wanting low-risk changes approved automatically</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Models read the change; optional Autoapprover applies your written policy</dd></div>
+<div><dt>Owner</dt><dd>Product of Cognition (independent; also sells the Devin coding agent)</dd></div>
+<div><dt>Price</dt><dd>14-day free trial, then credits</dd></div>
+<div><dt>Money</dt><dd>More than $3B at $78B valuation (Cognition), December 2026</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://docs.devin.ai/work-with-devin/devin-review">docs.devin.ai</a>, <a href="https://codereview.withmartian.com/">codereview.withmartian.com</a>, <a href="https://verdict.co.uk/news/cognition-78bn-valuation-devin-ai">verdict.co.uk</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Revyl</span><span class="focus">Live devices where coding agents build, run and check apps</span></th>
+<td data-label="Strength">Runs changes on iOS, Android, web and macOS, called from any coding agent</td>
+<td data-label="Weakness">No published bug-finding results found; checks run on its hosted devices and its own model <span class="basis">(my reading)</span></td>
+<td data-label="Best for">Mobile teams whose coding agents lack devices</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Its agent uses the app like a person and reports with screenshots</dd></div>
+<div><dt>Owner</dt><dd>Independent startup, seed stage</dd></div>
+<div><dt>Price</dt><dd>1,200 free device minutes a month, then $0.05 to $0.075 a minute</dd></div>
+<div><dt>Money</dt><dd>$9.5M seed, 2026-12-17</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://www.revyl.com/">revyl.com</a>, <a href="https://www.revyl.com/platform/verify-sdk/">revyl.com</a>, <a href="https://www.revyl.com/pricing">revyl.com</a>, <a href="https://www.thesaasnews.com/news/revyl-raises-9-5m-seed/">thesaasnews.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">QA Wolf</span><span class="focus">Creates, runs and repairs a full test suite</span></th>
+<td data-label="Strength">Tests are standard code you can keep; iPhone tests run on real phones</td>
+<td data-label="Weakness">Checks only what its tests cover; I found no independent accuracy test</td>
+<td data-label="Best for">Teams wanting repeatable regression tests</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Repeatable scripted tests; an agent investigates each failure</dd></div>
+<div><dt>Owner</dt><dd>Independent company, venture-funded</dd></div>
+<div><dt>Price</dt><dd>From $50 a month for 250 web test runs; extra $1 each</dd></div>
+<div><dt>Money</dt><dd>$36M Series B, July 2024</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://www.qawolf.com/pricing">qawolf.com</a>, <a href="https://www.qawolf.com/blog/the-12-best-ai-testing-tools-in-2026">qawolf.com</a>, <a href="https://www.scalevp.com/press/qa-wolf-raises--36-million-series-b-and-opens-waitlist-for-android-and-ios-test-automation">scalevp.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Momentic</span><span class="focus">Agent explores the app for bugs, then saves tests</span></th>
+<td data-label="Strength">Explores without a script: found 19.3% of 1,396 known bugs, against 6.2% for the best Codex setup <span class="basis">(its own claim)</span></td>
+<td data-label="Weakness">By the same test, it missed about four bugs in five <span class="basis">(its own claim)</span></td>
+<td data-label="Best for">Teams with few tests wanting bug hunts first</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Agent uses the app; approved flows become repeatable tests</dd></div>
+<div><dt>Owner</dt><dd>Independent startup, venture-funded</dd></div>
+<div><dt>Price</dt><dd>Free with $50 usage a month; Scale $500 a month</dd></div>
+<div><dt>Money</dt><dd>$15M Series A, 2025-11-24</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://momentic.ai/qa-bench">momentic.ai</a>, <a href="https://momentic.ai/docs/llms.txt">momentic.ai</a>, <a href="https://momentic.ai/">momentic.ai</a>, <a href="https://momentic.ai/pricing">momentic.ai</a>, <a href="https://momentic.ai/blog/series-a">momentic.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Harmonic</span><span class="focus">Proves stated properties of software and chip code</span></th>
+<td data-label="Strength">Answers proved, refuted or unresolved per property; refuted software claims come with a reproducing program</td>
+<td data-label="Weakness">Only C, C++, Rust and Verilog, and only the properties you write down</td>
+<td data-label="Best for">Security-critical C or Rust code, and chips</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Turns code into mathematics, then writes a proof or a counterexample that a program checks</dd></div>
+<div><dt>Owner</dt><dd>Independent company, venture-funded</dd></div>
+<div><dt>Price</dt><dd>Credits, no seats; free credits run one project at a time</dd></div>
+<div><dt>Money</dt><dd>$120M Series C at $1.45B valuation, 2025-11-25</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://docs.harmonic.fun/overview">docs.harmonic.fun</a>, <a href="https://docs.harmonic.fun/faq">docs.harmonic.fun</a>, <a href="https://harmonic.fun/">harmonic.fun</a>, <a href="https://www.harmonic.fun/news/series-c/">harmonic.fun</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Axiom Math</span><span class="focus">Mathematics first; now proofs of important existing software</span></th>
+<td data-label="Strength">Proved the client side of OpenSSL&#39;s TLS 1.3, code that secures web connections <span class="basis">(its own claim)</span></td>
+<td data-label="Weakness">The proof covers one fixed setup and leaves out the server side; no priced product for code found</td>
+<td data-label="Best for">Shared infrastructure where a project-sized proof pays</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Proves that finished code behaves the same as a short, readable reference</dd></div>
+<div><dt>Owner</dt><dd>Independent company, venture-funded</dd></div>
+<div><dt>Price</dt><dd>No public price or sign-up for code proofs found; contact form</dd></div>
+<div><dt>Money</dt><dd>$200M Series A at $1.6B valuation, 2026-03-12</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://openssl.axiommath.ai/">openssl.axiommath.ai</a>, <a href="https://axiommath.ai/research/verifying-openssl/">axiommath.ai</a>, <a href="https://siliconangle.com/2026/03/12/verifiable-ai-startup-axiom-raises-200m-prove-ai-generated-code-safe/">siliconangle.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<h3>Products that check other finished work</h3>
+<p>I found no independent test of any of these five.</p>
+<div data-piece="results" role="group" aria-label="Comparison of five products that check other finished work">
+<div data-piece="players" data-script="/media/agent-eval-vs-verification/players.js?v=e726fff3" role="group" aria-label="Products that check whether other finished work is right.">
+<table data-part="results">
+<caption>Products that check whether other finished work is right.</caption>
+<thead><tr><th scope="col">Who</th><th scope="col">Strength</th><th scope="col">Weakness</th><th scope="col">Best for</th></tr></thead>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Outcomes (Anthropic)</span><span class="focus">Checks a finished file against a written list of criteria</span></th>
+<td data-label="Strength">The grader has the same tools as the writer, so it can open the sources; up to 20 rounds</td>
+<td data-label="Weakness">Same model as the writer; Anthropic warns that a grader tends to approve everything by default</td>
+<td data-label="Best for">Reports, spreadsheets and briefs with checkable criteria</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Fresh Claude in its own context grades each criterion, sends gaps back</dd></div>
+<div><dt>Owner</dt><dd>Anthropic; active; beta</dd></div>
+<div><dt>Price</dt><dd>Claude Managed Agents only: model tokens plus $0.08 per session-hour</dd></div>
+<div><dt>Money</dt><dd>Not a separate company (Anthropic feature)</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://platform.claude.com/cookbook/managed-agents-cma-verify-with-outcome-grader">platform.claude.com</a>, <a href="https://platform.claude.com/docs/en/managed-agents/define-outcomes">platform.claude.com</a>, <a href="https://platform.claude.com/docs/en/about-claude/pricing">platform.claude.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Outcomes (OpenAI)</span><span class="focus">Checks an agent&#39;s work against your criteria, then asks for fixes</span></th>
+<td data-label="Strength">You can pick a different model as the grader; up to 10 rounds</td>
+<td data-label="Weakness">Cannot see the conversation, so you must supply every fact to verify</td>
+<td data-label="Best for">Hosted OpenAI agents that produce files</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Separate evaluator reads workspace files, not the agent&#39;s conversation; returns pass or feedback</dd></div>
+<div><dt>Owner</dt><dd>OpenAI; active; beta</dd></div>
+<div><dt>Price</dt><dd>Agents API only; evaluator price not stated on the page we opened</dd></div>
+<div><dt>Money</dt><dd>Not a separate company (OpenAI feature)</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://developers.openai.com/api/docs/guides/agents-api/sessions/outcomes">developers.openai.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Automated Reasoning checks (AWS)</span><span class="focus">Checks whether an answer contradicts a written company policy</span></th>
+<td data-label="Strength">Names the rule behind each verdict, and the logic step is a mathematical proof</td>
+<td data-label="Weakness">English only; reports but doesn&#39;t block; silent on anything your policy leaves out</td>
+<td data-label="Best for">Eligibility, benefits, insurance and other rule-heavy answers</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Models translate text into logic; a mathematical solver tests it against rules</dd></div>
+<div><dt>Owner</dt><dd>AWS; generally available in seven regions; part of Bedrock Guardrails</dd></div>
+<div><dt>Price</dt><dd>$0.17 per 1,000 text units for each policy</dd></div>
+<div><dt>Money</dt><dd>Not a separate company (AWS product)</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-automated-reasoning-checks.html">docs.aws.amazon.com</a>, <a href="https://aws.amazon.com/bedrock/pricing/">aws.amazon.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Vuon</span><span class="focus">Checks the SQL behind an agent&#39;s business numbers before it runs</span></th>
+<td data-label="Strength">Accuracy on 93 business questions rose from 60.4% to 80.5% across four models <span class="basis">(its own claim)</span></td>
+<td data-label="Weakness">One answer in five is still wrong, and you have to maintain the metric definitions <span class="basis">(my reading)</span></td>
+<td data-label="Best for">Data teams with agents querying a warehouse</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Parses each query and compares it with your team&#39;s metric definitions</dd></div>
+<div><dt>Owner</dt><dd>Independent startup</dd></div>
+<div><dt>Price</dt><dd>$180 per organization a month for 6,000 queries, then $0.03 each</dd></div>
+<div><dt>Money</dt><dd>$10M seed, announced 2026-11-30, led by Nat Friedman and Daniel Gross</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://vuon.ai/benchmarks">vuon.ai</a>, <a href="https://vuon.ai/pricing">vuon.ai</a>, <a href="https://www.unite.ai/vuon-raises-10m-seed-to-expand-checks-on-ai-agent-answers/">unite.ai</a></dd></div>
+</dl></td></tr>
+</tbody>
+<tbody>
+<tr class="main">
+<th scope="row"><span class="name">Clearbrief</span><span class="focus">Checks legal and factual citations in a document before filing</span></th>
+<td data-label="Strength">Core check uses no generative AI; shows the source beside the claim <span class="basis">(its own claim)</span></td>
+<td data-label="Weakness">Legal documents in Microsoft Word only; flags problems but doesn&#39;t fix them <span class="basis">(my reading)</span></td>
+<td data-label="Best for">Law firms checking briefs written with any AI tool</td>
+</tr>
+<tr class="more"><td colspan="4"><dl>
+<div><dt>How it judges</dt><dd>Rules match each citation to the real source; a person decides</dd></div>
+<div><dt>Owner</dt><dd>Independent startup</dd></div>
+<div><dt>Price</dt><dd>$300 per user a month (Solo); Enterprise by quote</dd></div>
+<div><dt>Money</dt><dd>Last priced round: $4M seed, March 2024 (Sacra)</dd></div>
+<div class="links"><dt>Sources</dt><dd><a href="https://clearbrief.com/">clearbrief.com</a>, <a href="https://sacra.com/c/clearbrief/">sacra.com</a></dd></div>
+</dl></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<h2 id="part-5">How Far to Trust This Article</h2>
+<ul>
+<li>An AI agent made by Anthropic did the research with me, and Anthropic's products are among those compared. Open a name in the tables to check the sources.</li>
+<li>Most of the papers are preprints, and many authors built the system they test. All the studies are from the last six months. The two older links explain ideas, and I took no numbers from them.</li>
+<li>Prices and features are as of December 29, 2026. I chose players by money, use or a clearly different method, so good small ones are missing.</li>
+</ul>
+</div>
+</article>
+<ol class="column contents" aria-label="Read next">
+<li>
+<div class="text">
+<h2><a href="/articles/ai-industry-framework/">Understanding the AI Industry Through a Problem-Centric Lens</a></h2>
+<p>List the problems, check their status, compare the solutions, follow the money. A framework, with a map.</p>
+</div>
+<time datetime="2026-12-28">2026-12-28</time>
+</li>
+<li>
+<div class="text">
+<h2><a href="/articles/cut-cloud-bill-with-ai-agents/">How I Used AI Agents to Cut My Google Cloud Bill by 79%</a></h2>
+<p>From $53.69 to $11.09 a week, after a read-only audit by an agent and five fixes. The prompt is included.</p>
+</div>
+<time datetime="2026-12-15">2026-12-15</time>
+</li>
+</ol>
+
+</main>
+<footer>
+<nav aria-label="Channels">
+<a href="https://www.youtube.com/@UltimateMLE" rel="me">YouTube</a>
+<a href="https://www.instagram.com/ultimate.mle/" rel="me">Instagram</a>
+<a href="https://www.threads.com/@ultimate.mle" rel="me">Threads</a>
+<a href="/feed.xml">RSS</a>
+</nav>
+</footer>
+</body>
+</html>
