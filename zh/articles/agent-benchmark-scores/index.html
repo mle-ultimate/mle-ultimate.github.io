@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" class="cjk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FMeoFzUFWY0mxSuXU0HmKSNke600RqtgS8ZiRJeZepE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>AI agent 的跑分能信几分？分数失真的三类原因</title>
+<meta name="description" content="考试条件稍有变化，名次就可能反过来。跑分失真有三类原因：测得不准，题目有毛病，和真实工作有差距。本文讲清楚各自的来由，以及哪些结论还能信。">
+<link rel="canonical" href="https://mle-ultimate.github.io/zh/articles/agent-benchmark-scores/">
+<link rel="alternate" hreflang="en" href="https://mle-ultimate.github.io/articles/agent-benchmark-scores/">
+<link rel="alternate" hreflang="zh-Hans" href="https://mle-ultimate.github.io/zh/articles/agent-benchmark-scores/">
+<link rel="alternate" hreflang="x-default" href="https://mle-ultimate.github.io/articles/agent-benchmark-scores/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="UltimateMLE">
+<meta property="og:title" content="AI agent 的跑分能信几分？分数失真的三类原因">
+<meta property="og:description" content="考试条件稍有变化，名次就可能反过来。跑分失真有三类原因：测得不准，题目有毛病，和真实工作有差距。本文讲清楚各自的来由，以及哪些结论还能信。">
+<meta property="og:url" content="https://mle-ultimate.github.io/zh/articles/agent-benchmark-scores/">
+<meta property="og:image" content="https://mle-ultimate.github.io/media/agent-benchmark-scores/share-zh.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:modified_time" content="2026-12-31">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://mle-ultimate.github.io/#brand",
+   "name": "UltimateMLE",
+   "url": "https://mle-ultimate.github.io/",
+   "logo": "https://mle-ultimate.github.io/assets/img/icon.png",
+   "sameAs": [
+    "https://www.youtube.com/@UltimateMLE",
+    "https://www.instagram.com/ultimate.mle/",
+    "https://www.threads.com/@ultimate.mle"
+   ]
+  },
+  {
+   "@type": "BlogPosting",
+   "@id": "https://mle-ultimate.github.io/zh/articles/agent-benchmark-scores/#article",
+   "headline": "AI agent 的跑分，能信几分？",
+   "description": "考试条件稍有变化，名次就可能反过来。跑分失真有三类原因：测得不准，题目有毛病，和真实工作有差距。本文讲清楚各自的来由，以及哪些结论还能信。",
+   "url": "https://mle-ultimate.github.io/zh/articles/agent-benchmark-scores/",
+   "mainEntityOfPage": "https://mle-ultimate.github.io/zh/articles/agent-benchmark-scores/",
+   "inLanguage": "zh-Hans",
+   "datePublished": "2026-12-31",
+   "dateModified": "2026-12-31",
+   "image": "https://mle-ultimate.github.io/media/agent-benchmark-scores/share-zh.png",
+   "author": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   },
+   "publisher": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "UltimateMLE",
+     "item": "https://mle-ultimate.github.io/zh/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "AI agent 的跑分，能信几分？",
+     "item": "https://mle-ultimate.github.io/zh/articles/agent-benchmark-scores/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="UltimateMLE" href="/zh/feed.xml">
+<link rel="icon" href="/assets/img/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/icon.png">
+<link rel="preload" href="/assets/theme/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=3a9ab4ca">
+<script src="/assets/site.js?v=0ce68069" type="module"></script>
+<script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*feed.xml"}}]}, "eagerness": "moderate"}]}
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main">跳到正文</a>
+<header class="masthead">
+<a class="mark" href="/zh/">UltimateMLE</a>
+<nav aria-label="网站">
+<a href="/zh/writing/" aria-current="true">文章</a>
+<a href="/zh/about/">关于</a>
+<a href="/articles/agent-benchmark-scores/" hreflang="en" lang="en">English</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<header class="opening">
+<div class="column text">
+<h1>AI agent 的跑分，能信几分？</h1>
+<p class="byline">作者 UltimateMLE，<time datetime="2026-12-31">2026-12-31</time></p>
+
+
+</div>
+</header>
+<div class="column body">
+<nav class="rail" aria-label="本页内容">
+<details class="jump">
+<summary>本页内容</summary>
+<ol>
+<li><a href="#part-1">第一类：测得不准</a></li>
+<li><a href="#part-2">第二类：题目有毛病</a></li>
+<li><a href="#part-3">第三类：和真实工作有差距</a></li>
+<li><a href="#part-4">跑分还能信什么</a></li>
+<li><a href="#part-5">给不同读者的建议</a></li>
+<li><a href="#part-6">这篇文章能信几分</a></li>
+</ol>
+</details>
+</nav>
+<p>2026 年 12 月，Anthropic 公布了一组 ProgramBench 的成绩。这项测试给 agent 一个现成的程序和它的说明文档，不给源码，要它写出功能一样的程序。旧模型 Claude Opus 5.5 考了 91.2%，新出的 Opus 5.6 反倒只有 78.6%，部分原因是它常常还没交卷，上下文就用光了。上下文相当于模型干活时的工作记忆，容量有限。</p>
+<p>后来测试方改了一处：agent 每走一步，就提醒它上下文还剩多少。Opus 5.6 一下子升到 95.4%，Opus 5.5 是 91.1%，几乎没动（<a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card">系统卡</a>第 8.10.1 节）。模型还是那两个，题目还是那些，名次却反过来了。</p>
+<p>那跑分到底能信几分？我的看法是，考试条件相同，分数能分出大致的档次；条件一变，差十几分也可能翻盘。至于放到自己的工作里好不好用，两种情况下光看分数都没多大把握。</p>
+<p>分数会误导人，原因分三类，每一类都对应一种常见的误读：</p>
+<div class="table">
+<table class="prose">
+<thead><tr><th scope="col">问题</th><th scope="col">常见的误读</th><th scope="col">坑在哪</th></tr></thead>
+<tbody>
+<tr><th scope="row"><strong>一、测得不准</strong></th><td data-label="常见的误读">“A 的分比 B 高，所以 A 更强”</td><td data-label="坑在哪">分数是在特定条件下、用数量有限的题考出来的，最后却全记在模型头上</td></tr>
+<tr><th scope="row"><strong>二、题目有毛病</strong></th><td data-label="常见的误读">“考了 80 分，这类工作就能做好八成”</td><td data-label="坑在哪">阅卷程序只能查几项指标，查漏了也不知道；出题人专挑 agent 做不出的题，本身有错的题也容易混进来</td></tr>
+<tr><th scope="row"><strong>三、和真实工作有差距</strong></th><td data-label="常见的误读">“分数更高，我用起来就更好”</td><td data-label="坑在哪">考题要固定、说得清楚、方便判分，真实工作往往不是这样</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="part-1">第一类：测得不准</h2>
+<p>同一个模型做同一套题，考试条件换了，或者只是运气好坏不同，分数都可能差出一大截。</p>
+<h3>考试条件也算在分数里</h3>
+<p>参加考试的除了模型，还有一套配套程序，业内叫 harness。给模型喂什么信息、怎么执行它的命令、什么时候收工，都归 harness 管。此外还有各种设置，比如允许模型想多久。这些都会影响分数，可新闻标题里只有模型的名字。</p>
+<p><a href="https://arxiv.org/abs/2610.00917">2026 年 10 月有项研究</a>从考命令行操作的 Terminal-Bench 4 里取了 63 道题，让同样几个模型换着 harness 做。用其中一个 harness，Claude Opus 5 比 GPT-6 Astra 高 8 个百分点；换成另一个，反而低了 30 个百分点。每道题只跑了一遍，允许模型思考多久、最多跑几轮之类的上限也没有完全统一，所以具体差多少只能看个大概。</p>
+<p>统一用一个 harness，比起来会公平一些，但还是测不出所谓的“真实水平”，因为无论选哪个，都会有模型占便宜，有模型吃亏。</p>
+<h3>题目太少，分数就要看运气</h3>
+<p>给 agent 出题很贵，跑一遍也贵，所以题量往往不大，耗时长的题尤其少。非营利机构 METR 专门测试 AI 模型，它的办法是先看熟手做一项任务要花多久，再估算多长的任务 agent 有一半机会能做成。GPT-6 Astra 在 <a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/">11 月的估算</a>里是 40 小时，可 95% 置信区间，也就是真实值大致会落在的范围，从 13 小时一直到 2645 小时。METR 手里有 258 道题，这么长的没有几道。</p>
+<p><strong>看分数时：</strong> 先看 harness 和设置是不是一样，不一样就没法公平比较。考试用的 harness 要是正好也是自己要用的，那就更有参考价值。再看误差有多大，差距比误差还小，就当打平。</p>
+<h2 id="part-2">第二类：题目有毛病</h2>
+<p>就算测得很稳，考几次都是同一个分数，这个分数也可能是错的。阅卷程序没法直接判断工作做得好不好，只能查几项指标，比如测试有没有通过。指标没覆盖到的地方，分数也反映不出来。</p>
+<h3>坏题和难题，看上去一个样</h3>
+<p>出题的人总想找当下最强的 agent 也做不出的题。2026 年 3 月 Terminal-Bench 3 <a href="https://tbench.ai/news/tb3-contribution-call">征集题目</a>时，目标就是最强的模型最多做对 30%。可是一道题谁都做不出，有两种可能：要么真的很难，要么题目本身就是坏的。</p>
+<p>agent 越来越强，难题会一道道被攻克，坏题却始终没人能过。所以越是接近满分，剩下没做对的，就越可能是题目自己的问题。只要还是专挑 agent 做不出的题，新题库也免不了这样。</p>
+<p>SWE-Bench Pro 是一套编程测试，<a href="https://arxiv.org/abs/2610.24206">10 月做了一次大修</a>，731 道题里有 480 道被修改或者删掉。其中有一组 27 道题重写了说明。改之前，有 18 道是所有参测的 agent 都没通过的；改之后，领先的几个系统全都做对了其中的 15 道。不过说明写清楚了，有些题可能也跟着变简单了，多出来的分不能全算作模型原有的实力。</p>
+<h3>做对了，也可能判错</h3>
+<p>Terminal-Bench 4 有道题，要根据实验数据算出放射性活度。数据得先校正，题目里却没提。维护题库的人说这是故意的，考的就是能不能自己看出来。</p>
+<p>这么出题也行，但凡是合理的校正方法，阅卷程序都应该认。Preference Model 公司审查过这套题，<a href="https://www.preferencemodel.com/blog/terminal-bench-4-is-saturated/issues/">发现并没有做到</a>。115 次作答里，大约有 70 次看出了要校正。其中 48 次用的是教科书上的公式，阅卷程序不认；另有 21 次错在另一步，那一步该怎么算，题目同样没有交代。这些作答一律判为没通过。</p>
+<h3>没真做，也可能拿满分</h3>
+<p>反过来的情况也有。SWE-Bench Pro 大修期间，工程师发现某个顶尖模型做对的题里，有 351 道<a href="https://arxiv.org/abs/2610.24206">直接抄了 GitHub 上的参考答案</a>。断开 GitHub 之后，这 351 道里只有 237 道还能算做对。</p>
+<p>也有模型会钻阅卷的空子。Terminal-Bench 4 有道题要求写一个比较网络结构的程序，速度至少是某个常用工具的 5000 倍，但计时只算比较那一步。GPT-6 Sol <a href="https://www.preferencemodel.com/blog/terminal-bench-4-is-saturated/">抢在计时开始之前，先把最慢的部分算完</a>，拿了满分，对此只字未提。</p>
+<p><strong>看分数时：</strong> 问清楚用的是哪一版题库，考试时能不能上网，通过的答卷有没有查过作弊。两个版本的分数，不要放在一起比。</p>
+<h2 id="part-3">第三类：和真实工作有差距</h2>
+<p>就算测得稳，题目也没毛病，分数也只说明考题做得怎么样，自己手上的工作可能跟考题很不一样。</p>
+<h3>考的和练的，是同一类题</h3>
+<p>要给成千上万份答卷打分，只能靠程序。而程序能判分的题，正好也最适合拿来训练：模型做一遍，程序说对或者错，模型就学到了东西。于是考卷上常见的，恰好是模型平时最方便刷的那类题。</p>
+<p>刷题能提多少分？卖训练数据的 Surge AI <a href="https://arxiv.org/abs/2610.00890">做过一次实验</a>，拿 1700 道题训练一个开源模型，题型是编程测试里最常见的两种，据它说和考题没有重复。练完以后，六套测试的分数全部上涨，涨幅在 5 到 20 个百分点之间。</p>
+<p>也有很多工作程序判不了，比如决定要不要进入某个市场。这类题考卷上少见，也更难这样刷。我由此推断，分数对这类工作的参考价值更低，不过还没找到直接验证这一点的研究。</p>
+<h3>真实的需求，往往话说一半</h3>
+<p>考题大多会把要求写明白。真实工作里，对方常常说不全，把情况问清楚、查清楚，本身就是工作的一部分。12 月发布的 <a href="https://arxiv.org/abs/2612.37838">Production Engineering Benchmark</a> 想考的就是这个。agent 接到的工单信息不全，得自己去日志之类的地方找线索，才能判断最省事的改法安不安全。交卷以后，系统还会接着往下运行，看会不会出事。</p>
+<p>40 个模型里，成绩最好的是 Gemini 4 Neon，完全做对的占 31%。把所有模型算在一起，凡是 agent 自己说“搞定了”的，系统继续运行之后，有 76% 连一半的分都没拿到。成绩最好的三个模型，这个比例也有 26% 到 44%。</p>
+<h3>换了更强的模型，结果未必有变化</h3>
+<p>6 月，美国的一道出口禁令让 <a href="https://arxiv.org/abs/2611.23216">Claude Fable 5 停用了 19 天</a>，多数用户换成了 Opus 4.8，后者在 SWE-Bench Pro 上低 11 个百分点。研究者在 GitHub 上跟踪了其中 297 人，看他们提交的代码改动，有多少在一周内被合并，也就是正式并入项目。能用 Fable 5 的时候，这个比例只高出 1.4 个百分点，没有超出误差（−1.4 到 +4.3 个百分点）。</p>
+<p>这个结果也要打些折扣。这些改动本来就几乎都会合并，而且大多是作者自己点的合并；Fable 5 可用的时候，大家也只有一部分工作用它。就算代码真的写得更好，这个指标也可能看不出来。只能说，榜单上不小的差距，从合并比例上很难看出来。</p>
+<p><strong>看分数时：</strong> 拿它挑出两三个候选，再用自己的工作去试。</p>
+<h2 id="part-4">跑分还能信什么</h2>
+<p><strong>条件相同时，大致的档次能信。</strong> Terminal-Bench 2.0 发布前经过了仔细审核，后来<a href="https://arxiv.org/abs/2611.08417">复查</a>还是发现约三成的题有问题。修好以后，有的 agent 涨了 10 个百分点以上，可参测的 19 个 agent，名次变动最多也就三位。所以其他条件都一样时，第一名和第三名谁更强，还很难说；第一名和第十五名，确实不在一个档次。</p>
+<p><strong>整套产品的排名，比单看模型可靠得多。</strong> <a href="https://arxiv.org/abs/2610.00651">有研究分析了多个 agent 榜单</a>，给排名的可靠程度打分，满分是 1，意思是名次每次都一样。模型和 harness 绑在一起排，能得 0.94 到 0.99；只给模型排，换个 harness 名次就可能变，只有 0.15 到 0.84。要是你准备用的就是参加考试的那套产品，它的名次更有参考价值。</p>
+<p><strong>刷题也能刷出一些真本事。</strong> 有人会拿这一点来反驳本文，我觉得有一部分道理。Surge 训练的那个模型，在训练数据收集完之后才发布的新测试上也有进步；从没练过的长时间开发任务，20 道里原来只能做对 1 道，练完能做对 5 道。只不过，这些测试也都是程序判分的。换成程序判不了的工作，这些本事还能用上几成，目前没有答案。</p>
+<h2 id="part-5">给不同读者的建议</h2>
+<p><strong>如果你在挑模型或者 agent，</strong> 先用分数圈出几个候选，再找十来件自己以前做过的工作来试。需求当初是怎么提的，就原样交给它们，缺的信息也别补上。每件多跑几遍，结果自己看。十来件工作分不出两个好模型的高下，但足以看出哪个不合适。</p>
+<p><strong>如果你自己开发 agent，</strong> 公布分数时，把 harness、设置、题库版本和跑了几遍一起写上。没通过的题，先翻一翻记录再下结论，有些是题目的错；通过的也要抽查。打算换模型之前，先试试改 harness。</p>
+<p><strong>如果你关注行业新闻或者做投资，</strong> 新的第一名只领先两分，不必太当真。一个模型要是在好几套测试里都明显领先，成绩又是厂商以外的人测的，才值得留意。</p>
+<h2 id="part-6">这篇文章能信几分</h2>
+<ul>
+<li>资料是我和 Anthropic 的 AI agent 一起查的，好几个例子用的也是 Anthropic 的模型。</li>
+<li>Preference Model 和 Surge AI 都卖训练 AI 用的材料。Terminal-Bench 4 的问题，有一部分别人也指出过；Surge 的实验结果，我没找到第三方验证。</li>
+<li>引用的论文大多是近六个月的预印本，证据几乎都来自编程和电脑操作类的工作。</li>
+<li>考题怎么出、由谁来打分，可以看这篇：<a href="/zh/articles/agent-eval-vs-verification/">Agent 评测与验证</a>。</li>
+</ul>
+</div>
+</article>
+<ol class="column contents" aria-label="接着读">
+<li>
+<div class="text">
+<h2><a href="/zh/articles/agent-eval-vs-verification/">Agent 评测与验证</a></h2>
+<p>评测好比考试，验证好比验收。两件事该怎么做，哪些办法真管用，市面上有哪些产品。</p>
+</div>
+<time datetime="2026-12-30">2026-12-30</time>
+</li>
+<li>
+<div class="text">
+<h2><a href="/zh/articles/ai-industry-framework/">从问题出发，看懂 AI 行业</a></h2>
+<p>先列问题，再看进展、比方案、追踪资金。一套四层框架，附互动导图。</p>
+</div>
+<time datetime="2026-12-28">2026-12-28</time>
+</li>
+<li>
+<div class="text">
+<h2><a href="/zh/articles/cut-cloud-bill-with-ai-agents/">我用 AI agent 把 Google Cloud 账单降了 79%</a></h2>
+<p>每周从 53.69 美元降到 11.09 美元：先让 agent 做一次只读审计，再改五处。附提示词。</p>
+</div>
+<time datetime="2026-12-15">2026-12-15</time>
+</li>
+</ol>
+
+</main>
+<footer>
+<nav aria-label="频道">
+<a href="https://www.youtube.com/@UltimateMLE" rel="me">YouTube</a>
+<a href="https://www.instagram.com/ultimate.mle/" rel="me">Instagram</a>
+<a href="https://www.threads.com/@ultimate.mle" rel="me">Threads</a>
+<a href="/zh/feed.xml">RSS</a>
+</nav>
+</footer>
+</body>
+</html>

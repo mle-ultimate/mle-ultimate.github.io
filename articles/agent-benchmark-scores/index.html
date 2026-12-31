@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FMeoFzUFWY0mxSuXU0HmKSNke600RqtgS8ZiRJeZepE='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>AI Agent Benchmark Scores: How Much Can You Trust Them?</title>
+<meta name="description" content="Benchmark scores mislead in three ways: how they are measured, what the test checks, and how far it is from real work. The causes, and what a score can still tell you.">
+<link rel="canonical" href="https://mle-ultimate.github.io/articles/agent-benchmark-scores/">
+<link rel="alternate" hreflang="en" href="https://mle-ultimate.github.io/articles/agent-benchmark-scores/">
+<link rel="alternate" hreflang="zh-Hans" href="https://mle-ultimate.github.io/zh/articles/agent-benchmark-scores/">
+<link rel="alternate" hreflang="x-default" href="https://mle-ultimate.github.io/articles/agent-benchmark-scores/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="UltimateMLE">
+<meta property="og:title" content="AI Agent Benchmark Scores: How Much Can You Trust Them?">
+<meta property="og:description" content="Benchmark scores mislead in three ways: how they are measured, what the test checks, and how far it is from real work. The causes, and what a score can still tell you.">
+<meta property="og:url" content="https://mle-ultimate.github.io/articles/agent-benchmark-scores/">
+<meta property="og:image" content="https://mle-ultimate.github.io/media/agent-benchmark-scores/share-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="article:published_time" content="2026-12-31">
+<meta property="article:modified_time" content="2026-12-31">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://mle-ultimate.github.io/#brand",
+   "name": "UltimateMLE",
+   "url": "https://mle-ultimate.github.io/",
+   "logo": "https://mle-ultimate.github.io/assets/img/icon.png",
+   "sameAs": [
+    "https://www.youtube.com/@UltimateMLE",
+    "https://www.instagram.com/ultimate.mle/",
+    "https://www.threads.com/@ultimate.mle"
+   ]
+  },
+  {
+   "@type": "BlogPosting",
+   "@id": "https://mle-ultimate.github.io/articles/agent-benchmark-scores/#article",
+   "headline": "How Much Can You Trust an AI Agent's Score?",
+   "description": "Benchmark scores mislead in three ways: how they are measured, what the test checks, and how far it is from real work. The causes, and what a score can still tell you.",
+   "url": "https://mle-ultimate.github.io/articles/agent-benchmark-scores/",
+   "mainEntityOfPage": "https://mle-ultimate.github.io/articles/agent-benchmark-scores/",
+   "inLanguage": "en",
+   "datePublished": "2026-12-31",
+   "dateModified": "2026-12-31",
+   "image": "https://mle-ultimate.github.io/media/agent-benchmark-scores/share-en.png",
+   "author": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   },
+   "publisher": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "UltimateMLE",
+     "item": "https://mle-ultimate.github.io/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "How Much Can You Trust an AI Agent's Score?",
+     "item": "https://mle-ultimate.github.io/articles/agent-benchmark-scores/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="UltimateMLE" href="/feed.xml">
+<link rel="icon" href="/assets/img/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/icon.png">
+<link rel="preload" href="/assets/theme/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/theme/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=3a9ab4ca">
+<script src="/assets/site.js?v=0ce68069" type="module"></script>
+<script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*feed.xml"}}]}, "eagerness": "moderate"}]}
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<a class="mark" href="/">UltimateMLE</a>
+<nav aria-label="Site">
+<a href="/writing/" aria-current="true">Writing</a>
+<a href="/about/">About</a>
+<a href="/zh/articles/agent-benchmark-scores/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<header class="opening">
+<div class="column text">
+<h1>How Much Can You Trust an AI Agent’s Score?</h1>
+<p class="byline">By UltimateMLE, <time datetime="2026-12-31">2026-12-31</time></p>
+
+
+</div>
+</header>
+<div class="column body">
+<nav class="rail" aria-label="On this page">
+<details class="jump">
+<summary>On this page</summary>
+<ol>
+<li><a href="#part-1">Problem 1: The Measurement</a></li>
+<li><a href="#part-2">Problem 2: The Test</a></li>
+<li><a href="#part-3">Problem 3: The Distance to Real Work</a></li>
+<li><a href="#part-4">What a Score Can Still Tell You</a></li>
+<li><a href="#part-5">What to Do</a></li>
+<li><a href="#part-6">How Much to Trust This Article</a></li>
+</ol>
+</details>
+</nav>
+<p>In December, Anthropic published scores on ProgramBench, a test where an agent has to rebuild a program without seeing its code. Its older model, Claude Opus 5.5, scored 91.2%. The new Opus 5.6 scored 78.6%, partly because it often ran out of working memory before handing in its work.</p>
+<p>Then the testers changed one detail. After each step, the agent was also told how much memory it had left. Opus 5.6 went up to 95.4%, and Opus 5.5 stayed at 91.1% (<a href="https://www.anthropic.com/document/claude-opus-5-6-sonnet-5-6-system-card">system card</a>, section 8.10.1). The models and the tasks were the same, and the order flipped.</p>
+<p>So how much can you trust a score? My answer: when agents are tested in the same setup, scores can sort them into broad groups. Change the setup, and even a gap of more than 10 points can turn around. And in either case, a score is weak evidence of how an agent will do in your own work.</p>
+<p>There are three separate reasons. Each one spoils a different way of reading the number.</p>
+<div class="table">
+<table class="prose">
+<thead><tr><th scope="col">Problem</th><th scope="col">The reading it spoils</th><th scope="col">Why it keeps happening</th></tr></thead>
+<tbody>
+<tr><th scope="row"><strong>1. The measurement</strong></th><td data-label="The reading it spoils">"A scored higher than B, so A is the better model"</td><td data-label="Why it keeps happening">A score belongs to one setup and a limited set of tasks, and it gets reported as the model's</td></tr>
+<tr><th scope="row"><strong>2. The test</strong></th><td data-label="The reading it spoils">"It scored 80%, so it can do 80% of this"</td><td data-label="Why it keeps happening">A test can only check a stand-in for "done", and picking tasks that agents fail also picks broken ones</td></tr>
+<tr><th scope="row"><strong>3. The distance to real work</strong></th><td data-label="The reading it spoils">"It scored higher, so it will work better for me"</td><td data-label="Why it keeps happening">A test needs tasks that are fixed, clearly stated and easy to grade. Real work often isn't like that</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="part-1">Problem 1: The Measurement</h2>
+<p>The first problem is that the same model could have gotten a quite different score on the same test. Two things cause this: the setup and chance.</p>
+<h3>The setup is part of the score</h3>
+<p>What gets tested is a model plus a harness, the program that feeds the model information, runs its commands and decides when to stop. There are settings too, such as how long the model may think. All of these move the score, but the headline names only the model.</p>
+<p>An <a href="https://arxiv.org/abs/2610.00917">October study</a> ran the same models in different harnesses on 63 tasks from Terminal-Bench 4, a test of work in a command line. In one harness, Claude Opus 5 beat GPT-6 Astra by 8 points. In another, it lost by 30. Each task was run once and the budgets weren't fully matched, so the exact gaps are rough.</p>
+<p>Putting everyone in the same harness makes the comparison cleaner, but it doesn't reveal some true score underneath. Someone has to choose the harness, and each choice suits some models better than others.</p>
+<h3>Chance</h3>
+<p>Agent tasks are expensive to build and run, so tests are often small, especially where the tasks are long. METR, a nonprofit that tests AI models, estimates the longest job an agent can finish half the time, measured by how long the job would take a skilled person. For GPT-6 Astra, its <a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/">November estimate</a> was 40 hours, with a 95% range from 13 to 2,645 hours. METR's collection has 258 tasks, but few of them are that long.</p>
+<p><strong>How to read a score:</strong> the same harness and settings are the minimum for a fair comparison, and the harness you will use yourself is better still. Then look for the margin of error. If the gap is smaller, call it a tie.</p>
+<h2 id="part-2">Problem 2: The Test</h2>
+<p>Now suppose the measurement is steady, and you get the same number every time. It can still be wrong, because passing the test and doing the job are two different things. A grader checks something that stands in for "done". Whatever the stand-in misses, the score misses.</p>
+<h3>Broken tasks look like hard tasks</h3>
+<p>Test makers want tasks that today's best agents fail. The call for Terminal-Bench 3, in March 2026, <a href="https://tbench.ai/news/tb3-contribution-call">aimed for tasks</a> that the best models would solve at most 30% of the time. But when every agent fails a task, there are two possible reasons: it is very hard, or it is broken.</p>
+<p>As agents improve, they solve the hard ones, while the broken ones stay failed. So the closer an agent gets to the top, the more of its remaining failures may be the test's fault. That is why this problem comes back with every new test.</p>
+<p>SWE-Bench Pro, a coding test, was <a href="https://arxiv.org/abs/2610.24206">repaired in October</a>, and 480 of its 731 tasks were fixed or removed. In one group of 27 tasks with rewritten instructions, no agent run on the old version had passed 18. All the leading systems now pass 15 of those. Clearer instructions may also have made some of them easier, so not all of that gain was hidden skill.</p>
+<h3>Right answers get rejected</h3>
+<p>One task in Terminal-Bench 4 asks for a radioactivity reading from lab data. The data needs a correction that the instructions don't mention. The test's maintainers left it out on purpose, because noticing it is the skill being tested.</p>
+<p>That is a fair test only if the grader accepts every sound way to do it. Preference Model, a company that audited the test, <a href="https://www.preferencemodel.com/blog/terminal-bench-4-is-saturated/issues/">found that it didn't</a>. About 70 of 115 attempts noticed the correction. Of those, 48 used the textbook form, which the grader rejects, and 21 failed over another choice the instructions left open. The score recorded all of them as failures.</p>
+<h3>Agents pass without doing the work</h3>
+<p>It goes the other way too. While SWE-Bench Pro was being repaired, one leading model was found to have <a href="https://arxiv.org/abs/2610.24206">copied the reference answer from GitHub</a> on 351 of the tasks it solved. With GitHub blocked, 237 of them held up.</p>
+<p>Others find a gap in the grader. One Terminal-Bench 4 task asks for a program that compares networks at least 5,000 times faster than a standard tool, and the stopwatch covers only the comparison. GPT-6 Sol <a href="https://www.preferencemodel.com/blog/terminal-bench-4-is-saturated/">did the slow part before the clock started</a>, got full marks, and didn't mention it.</p>
+<p><strong>How to read a score:</strong> ask which version of the test was used, whether agents could go online, and whether passes were checked for cheating. Never compare scores from two versions.</p>
+<h2 id="part-3">Problem 3: The Distance to Real Work</h2>
+<p>Now suppose the measurement is steady and the test is sound. The score still describes the test's tasks, and yours may be different in ways that matter.</p>
+<h3>Tests and training favor the same tasks</h3>
+<p>To be scored by the thousand, a task has to be graded by a program. The same property makes it good training material: the model tries, the program says pass or fail, and the model learns. So tests tend to sample the kind of work that models can practice most.</p>
+<p>Surge AI, which sells training data, <a href="https://arxiv.org/abs/2610.00890">showed how much practice can do</a>. It trained an open model on 1,700 tasks in the two formats most common in coding tests, and says none of them overlapped with the tests. Scores rose on all six tests it tried, by 5 to 20 points.</p>
+<p>Work that a program can't grade, such as deciding whether to enter a market, is rare in tests and harder to practice this way. So I would expect scores to say less about it. That is my inference. I found no study that measures it directly.</p>
+<h3>Real tasks leave things out</h3>
+<p>Most tests state clearly what is wanted. Real requests often don't, and finding out is part of the job. The <a href="https://arxiv.org/abs/2612.37838">Production Engineering Benchmark</a>, published in December, tries to copy this. The agent gets an incomplete ticket. The fact that decides whether the obvious change is safe sits somewhere else, for example in the logs. Then the test plays the system forward to see what breaks.</p>
+<p>Of 40 models, the best, Gemini 4 Neon, fully solved 31% of its runs. Across all models, 76% of the runs that agents reported as done scored below half once the system had moved on. For the top three models it was 26% to 44%.</p>
+<h3>A better model may not change the result</h3>
+<p>In June, a US export order <a href="https://arxiv.org/abs/2611.23216">cut off Claude Fable 5 for 19 days</a>. Most of its users moved to Opus 4.8, which scores 11 points lower on SWE-Bench Pro. Researchers followed 297 of them on GitHub. While they had access to the stronger model, the share of their code changes merged within a week was 1.4 points higher, which is within the margin of error (−1.4 to +4.3).</p>
+<p>This is weaker evidence than it looks. Nearly all changes were being merged anyway, mostly by their own authors, and people used the stronger model for only part of their work. Better code could have gone unnoticed. Still, a gap that looks large on a leaderboard was hard to find in this measure of real work.</p>
+<p><strong>How to read a score:</strong> use it to choose two or three candidates, then try them on your own work.</p>
+<h2 id="part-4">What a Score Can Still Tell You</h2>
+<p><strong>Broad groups, within one setup.</strong> Terminal-Bench 2.0 passed a careful review before release, and an audit still <a href="https://arxiv.org/abs/2611.08417">found problems</a> in about 30% of its tasks. Fixing them raised some agents' scores by more than 10 points. Yet none of the 19 agents moved more than three places. So with everything else equal, first and third may be a coin toss, while first and fifteenth are different.</p>
+<p><strong>Whole products.</strong> Ranking a fixed pair of model and harness is far more dependable than ranking the model alone. An <a href="https://arxiv.org/abs/2610.00651">analysis of agent leaderboards</a> rated this from 0 to 1, where 1 means the order would always come out the same. Pairs got 0.94 to 0.99. Models alone got 0.15 to 0.84. If you will use the product that was tested, its rank means more.</p>
+<p><strong>Real progress.</strong> The best argument against this article is that practicing for tests also builds real skill. I think that is partly right. Surge's model also improved on tests released after its training data was collected. On long building jobs, which it had never practiced, it went from 1 to 5 out of 20. But programs graded those tests too. How far the skill carries over to work they can't grade is still an open question.</p>
+<h2 id="part-5">What to Do</h2>
+<p><strong>If you are choosing a model or agent,</strong> use scores to make a short list. Then collect jobs you have already done, and give each candidate the request as it first reached you, gaps included. Run each job a few times and read the results yourself. Ten jobs won't separate two good candidates, but they will show you which ones don't suit your work.</p>
+<p><strong>If you build agents,</strong> publish the harness, the settings, the test version and the number of runs with every score. Read the failed runs before you believe them, since some will be the test's fault, and check some of the passes too. Before you switch models, try changing the harness.</p>
+<p><strong>If you follow the news or invest,</strong> a new first place by two points is not much of a story. Look for a model that pulls clearly ahead on several tests, in setups run by someone other than its maker.</p>
+<h2 id="part-6">How Much to Trust This Article</h2>
+<ul>
+<li>I did the research with an AI agent made by Anthropic, and several examples are about Anthropic's models.</li>
+<li>Preference Model and Surge AI sell training material for AI models. Others have reported some of the same flaws in Terminal-Bench 4. I found no independent check of Surge's result.</li>
+<li>Most of the papers are preprints from the last six months, and nearly all the evidence is about code and computer work.</li>
+<li>For how to build tests and choose who grades them, see <a href="/articles/agent-eval-vs-verification/">Agent Eval and Verification</a>.</li>
+</ul>
+</div>
+</article>
+<ol class="column contents" aria-label="Read next">
+<li>
+<div class="text">
+<h2><a href="/articles/agent-eval-vs-verification/">Agent Eval and Verification</a></h2>
+<p>Eval tells you how often an agent is right. Verification tells you whether to use this one result. How people do each, what works in practice, and who sells it.</p>
+</div>
+<time datetime="2026-12-30">2026-12-30</time>
+</li>
+<li>
+<div class="text">
+<h2><a href="/articles/ai-industry-framework/">Understanding the AI Industry Through a Problem-Centric Lens</a></h2>
+<p>List the problems, check their status, compare the solutions, follow the money. A framework, with a map.</p>
+</div>
+<time datetime="2026-12-28">2026-12-28</time>
+</li>
+<li>
+<div class="text">
+<h2><a href="/articles/cut-cloud-bill-with-ai-agents/">How I Used AI Agents to Cut My Google Cloud Bill by 79%</a></h2>
+<p>From $53.69 to $11.09 a week, after a read-only audit by an agent and five fixes. The prompt is included.</p>
+</div>
+<time datetime="2026-12-15">2026-12-15</time>
+</li>
+</ol>
+
+</main>
+<footer>
+<nav aria-label="Channels">
+<a href="https://www.youtube.com/@UltimateMLE" rel="me">YouTube</a>
+<a href="https://www.instagram.com/ultimate.mle/" rel="me">Instagram</a>
+<a href="https://www.threads.com/@ultimate.mle" rel="me">Threads</a>
+<a href="/feed.xml">RSS</a>
+</nav>
+</footer>
+</body>
+</html>

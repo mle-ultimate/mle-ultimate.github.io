@@ -7,6 +7,13 @@
 <language>en</language>
 <atom:link href="https://mle-ultimate.github.io/feed.xml" rel="self" type="application/rss+xml"/>
 <item>
+<title>How Much Can You Trust an AI Agent&#39;s Score?</title>
+<link>https://mle-ultimate.github.io/articles/agent-benchmark-scores/</link>
+<guid>https://mle-ultimate.github.io/articles/agent-benchmark-scores/</guid>
+<pubDate>Thu, 31 Dec 2026 16:00:00 +0000</pubDate>
+<description>Benchmark scores mislead in three ways: how they are measured, what the test checks, and how far it is from real work. The causes, and what a score can still tell you.</description>
+</item>
+<item>
 <title>Agent Eval and Verification</title>
 <link>https://mle-ultimate.github.io/articles/agent-eval-vs-verification/</link>
 <guid>https://mle-ultimate.github.io/articles/agent-eval-vs-verification/</guid>
