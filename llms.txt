@@ -4,6 +4,7 @@
 
 ## English
 
+- [Someone Checked the AI's Work. Why Are There Still Mistakes?](https://mle-ultimate.github.io/articles/human-review-of-ai-agents/): In one experiment 33 of 36 people checked an AI agent's code and 10 fixed the hidden bug. Three reasons review fails, whether AI checks better, and what helps.
 - [How Much Can You Trust an AI Agent's Score?](https://mle-ultimate.github.io/articles/agent-benchmark-scores/): Benchmark scores mislead in three ways: how they are measured, what the test checks, and how far it is from real work. The causes, and what a score can still tell you.
 - [Agent Eval and Verification](https://mle-ultimate.github.io/articles/agent-eval-vs-verification/): Eval tells you how often an AI agent is right. Verification tells you whether to use this one result. How each is done, with cases, studies and 41 players compared.
 - [Understanding the AI Industry Through a Problem-Centric Lens](https://mle-ultimate.github.io/articles/ai-industry-framework/): A framework for understanding the AI industry through its problems: list them, check their status, compare the solutions, and follow the money. With an interactive map.
@@ -11,6 +12,7 @@
 
 ## 中文
 
+- [有人把关，为什么还是会出错？](https://mle-ultimate.github.io/zh/articles/human-review-of-ai-agents/): 一项实验里，36 个人有 33 个复查了 agent 写的代码，修好 bug 的只有 10 个。本文讲人工检查在哪三种情况下会失灵，以及怎么查才管用。
 - [AI agent 的跑分，能信几分？](https://mle-ultimate.github.io/zh/articles/agent-benchmark-scores/): 考试条件稍有变化，名次就可能反过来。跑分失真有三类原因：测得不准，题目有毛病，和真实工作有差距。本文讲清楚各自的来由，以及哪些结论还能信。
 - [Agent 评测与验证](https://mle-ultimate.github.io/zh/articles/agent-eval-vs-verification/): 评测好比考试，看 agent 平时靠不靠谱；验证好比验收，看这一次的活儿能不能用。本文梳理两者的做法、案例和近半年的研究，并对比 41 家公司和项目。
 - [从问题出发，看懂 AI 行业](https://mle-ultimate.github.io/zh/articles/ai-industry-framework/): 按技术栈看 AI 行业，看不出来龙去脉。这套框架从问题出发，分四层：问题、进展、方案和资金流向。附 47 个问题的互动导图。

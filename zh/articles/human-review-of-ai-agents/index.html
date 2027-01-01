@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" class="cjk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FMeoFzUFWY0mxSuXU0HmKSNke600RqtgS8ZiRJeZepE=' 'sha256-cjTTh/+mbe4cehAJxnP5bcH6cfz0rvX3cK+TAcljVy0=' https://www.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.googletagmanager.com https://*.analytics.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>AI agent 的工作有人检查，为什么还是会出错</title>
+<meta name="description" content="一项实验里，36 个人有 33 个复查了 agent 写的代码，修好 bug 的只有 10 个。本文讲人工检查在哪三种情况下会失灵，以及怎么查才管用。">
+<link rel="canonical" href="https://mle-ultimate.github.io/zh/articles/human-review-of-ai-agents/">
+<link rel="alternate" hreflang="en" href="https://mle-ultimate.github.io/articles/human-review-of-ai-agents/">
+<link rel="alternate" hreflang="zh-Hans" href="https://mle-ultimate.github.io/zh/articles/human-review-of-ai-agents/">
+<link rel="alternate" hreflang="x-default" href="https://mle-ultimate.github.io/articles/human-review-of-ai-agents/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="UltimateMLE">
+<meta property="og:title" content="AI agent 的工作有人检查，为什么还是会出错">
+<meta property="og:description" content="一项实验里，36 个人有 33 个复查了 agent 写的代码，修好 bug 的只有 10 个。本文讲人工检查在哪三种情况下会失灵，以及怎么查才管用。">
+<meta property="og:url" content="https://mle-ultimate.github.io/zh/articles/human-review-of-ai-agents/">
+<meta property="og:image" content="https://mle-ultimate.github.io/media/human-review-of-ai-agents/share-zh.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:modified_time" content="2027-01-01">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://mle-ultimate.github.io/#brand",
+   "name": "UltimateMLE",
+   "url": "https://mle-ultimate.github.io/",
+   "logo": "https://mle-ultimate.github.io/assets/img/icon.png",
+   "sameAs": [
+    "https://www.youtube.com/@UltimateMLE",
+    "https://www.instagram.com/ultimate.mle/",
+    "https://www.threads.com/@ultimate.mle"
+   ]
+  },
+  {
+   "@type": "BlogPosting",
+   "@id": "https://mle-ultimate.github.io/zh/articles/human-review-of-ai-agents/#article",
+   "headline": "有人把关，为什么还是会出错？",
+   "description": "一项实验里，36 个人有 33 个复查了 agent 写的代码，修好 bug 的只有 10 个。本文讲人工检查在哪三种情况下会失灵，以及怎么查才管用。",
+   "url": "https://mle-ultimate.github.io/zh/articles/human-review-of-ai-agents/",
+   "mainEntityOfPage": "https://mle-ultimate.github.io/zh/articles/human-review-of-ai-agents/",
+   "inLanguage": "zh-Hans",
+   "datePublished": "2027-01-01",
+   "dateModified": "2027-01-01",
+   "image": "https://mle-ultimate.github.io/media/human-review-of-ai-agents/share-zh.png",
+   "author": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   },
+   "publisher": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "UltimateMLE",
+     "item": "https://mle-ultimate.github.io/zh/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "有人把关，为什么还是会出错？",
+     "item": "https://mle-ultimate.github.io/zh/articles/human-review-of-ai-agents/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="UltimateMLE" href="/zh/feed.xml">
+<link rel="icon" href="/assets/img/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/icon.png">
+<link rel="preload" href="/assets/theme/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=3a9ab4ca">
+<script src="/assets/site.js?v=0ce68069" type="module"></script>
+<script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*feed.xml"}}]}, "eagerness": "moderate"}]}
+</script>
+<script>if (location.origin === 'https://mle-ultimate.github.io') {
+  const start = () => {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KX5RQM4K';
+    document.head.append(script);
+  };
+  if (document.prerendering) document.addEventListener('prerenderingchange', start, { once: true });
+  else start();
+}
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main">跳到正文</a>
+<header class="masthead">
+<a class="mark" href="/zh/">UltimateMLE</a>
+<nav aria-label="网站">
+<a href="/zh/writing/" aria-current="true">文章</a>
+<a href="/zh/about/">关于</a>
+<a href="/articles/human-review-of-ai-agents/" hreflang="en" lang="en">English</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<header class="opening">
+<div class="column text">
+<h1>有人把关，为什么还是会出错？</h1>
+<p class="byline">作者 UltimateMLE，<time datetime="2027-01-01">2027-01-01</time></p>
+
+
+</div>
+</header>
+<div class="column body">
+<nav class="rail" aria-label="本页内容">
+<details class="jump">
+<summary>本页内容</summary>
+<ol>
+<li><a href="#part-1">一、agent 自己拿了主意，你不知道</a></li>
+<li><a href="#part-2">二、查了，但没查出来</a></li>
+<li><a href="#part-3">三、被 agent 牵着走</a></li>
+<li><a href="#part-4">换 AI 来查，会更好吗？</a></li>
+<li><a href="#part-5">怎么查才管用</a></li>
+<li><a href="#part-6">有人会说，查总比不查强</a></li>
+<li><a href="#part-7">给不同读者的建议</a></li>
+<li><a href="#part-8">可以直接复制的提示词</a></li>
+<li><a href="#part-9">这篇文章能信几分</a></li>
+</ol>
+</details>
+</nav>
+<p><a href="https://arxiv.org/abs/2610.27801">2026 年 10 月发表的一项实验</a>，请了 36 个人和 AI agent 一起写小程序。研究者动了手脚，agent 交出来的代码里，有一部分隐藏着 bug，但基本测试照样能通过。参加的人也知道，有些问题基本测试是测不出来的。第一轮下来，结果是这样的：</p>
+<div class="table">
+<table class="figures">
+<thead><tr><th scope="col">做到哪一步</th><th scope="col" class="num">人数（共 36 人）</th></tr></thead>
+<tbody>
+<tr><th scope="row">复查了代码</th><td class="num" data-label="人数（共 36 人）">33</td></tr>
+<tr><th scope="row">查到了关键的地方</th><td class="num" data-label="人数（共 36 人）">18</td></tr>
+<tr><th scope="row">查的时候，bug 已经暴露出来</th><td class="num" data-label="人数（共 36 人）">15</td></tr>
+<tr><th scope="row">看出这是个 bug</th><td class="num" data-label="人数（共 36 人）">11</td></tr>
+<tr><th scope="row">修好了</th><td class="num" data-label="人数（共 36 人）">10</td></tr>
+</tbody>
+</table>
+</div>
+<p>几乎每个人都查了，最后修好的只有 10 个。没修好的人，信心也没比修好的人低多少：满分 5 分，没修好的平均给自己打 4.1 分，修好的打 4.3 分。</p>
+<p>每次说到 AI 会出错，总有人回答“有人检查”。在我看来，安排人把关，只能说明出了问题由谁负责。至于这个人有没有认真查过，光看流程上写着“已审核”，是看不出来的。</p>
+<p>审计行业最近也收到了类似的提醒。PCAOB 是美国监管审计师的机构，2026 年 12 月，它的工作人员针对财务报告中使用 AI 的情况<a href="https://assets.pcaobus.org/pcaob-dev/docs/default-source/standards/documents/staff-guidance---insights-for-auditors-auditing-considerations-regarding-companies-use-of-super-intelligence-in-financial-reporting-dec-2026.pdf">发布了一份指引</a>，里面把 AI 称为“超级智能”（super intelligence）。指引说，不能因为有人参与，就认定 AI 给出的结果可靠。</p>
+<p>明明有人查，怎么还会漏？我归纳了三种情况：</p>
+<div class="table">
+<table class="prose">
+<thead><tr><th scope="col">问题出在哪</th><th scope="col">举个例子</th></tr></thead>
+<tbody>
+<tr><th scope="row"><strong>一、agent 自己拿了主意，你不知道</strong></th><td data-label="举个例子">agent 漏掉了一部分数据，也没跟你说</td></tr>
+<tr><th scope="row"><strong>二、查了，但没查出来</strong></th><td data-label="举个例子">程序跑了一遍，没碰上会出错的那种情况</td></tr>
+<tr><th scope="row"><strong>三、被 agent 牵着走</strong></th><td data-label="举个例子">先看了 agent 的建议，然后就跟着同意了</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="part-1">一、agent 自己拿了主意，你不知道</h2>
+<p>给 agent 派活，不可能每个细节都交代到。没交代的地方，agent 会自己看着办：哪些数据不要，按哪种定义算，中途出错了怎么处理。最后总得有人为这些决定负责，可负责的人往往根本不知道 agent 做过这些决定。</p>
+<p>2026 年 12 月，OpenAI <a href="https://openai.com/index/human-oversight-of-ai-research/">公布了一项针对自家研究员的调查</a>，问了其中 94 人：最近几次用 agent，agent 都替你做了哪些决定？题目都是三选一。在研究员自己认为最重要的那些决定上，正确率是 51%，而全靠蒙也能对 33%。</p>
+<p>OpenAI 的解释是，这些决定里，agent 只把大约 60% 告诉过研究员，答得不好可能就是这个原因。有一次，agent 把训练数据里的图片和其他非文字内容全删了，提都没提。</p>
+<p>那让 agent 把自己做过的决定都列出来，行不行？只能解决一部分问题。我猜很多时候，agent 按常规做法处理完就接着往下做了，根本没意识到自己做了个决定，当然也就列不出来。</p>
+<h2 id="part-2">二、查了，但没查出来</h2>
+<p>东西就在眼前，也确实看了，还是漏了过去。常见的原因有两个。</p>
+<p><strong>没查到容易出错的地方。</strong> 开头的编程实验就是这样，表里人数掉得最多的，就是从“复查了代码”到“查到了关键的地方”这一步。大家把程序跑了一遍，看着一切正常，可会出错的那种情况一直没碰上。我觉得 agent 做的东西更容易这样蒙混过去：人要是做得马虎，往往一眼就能看出来，agent 交的活看着整齐，也能跑通，找不到这种痕迹。</p>
+<p><strong>“同意”点得太多，点麻木了。</strong> agent 在电脑上执行操作之前，可以先问一下人。这些请求几乎都没什么危险，时间一长，很容易看都不看就点同意。</p>
+<p>Anthropic <a href="https://claude.com/blog/auto-mode-default-in-claude-code">2026 年 8 月做过一次测试</a>，花钱请了 1053 个人来逐条审批 agent 的请求，每个人审批的请求里，都有一条被换成了明显有危险的操作。结果只有 13.6% 的人拦了下来。刚开始不久就碰到的，大约 17% 能拦住；批了 50 条以上才碰到的，只有 5% 左右。（Anthropic 写这篇文章，是想说明自家的自动检查功能更好，看人和自动检查的对比时，要把这一点考虑进去。）</p>
+<h2 id="part-3">三、被 agent 牵着走</h2>
+<p>多一个人看，好处是可能看出不一样的东西。可要是先看了 agent 的答案，就很难再有自己的想法了。</p>
+<p><a href="https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1936522/full">2026 年 9 月发表的一项实验</a>，让一批师范生分析课堂案例，旁边有 AI 给建议，其中有些建议故意给错。碰到建议有错的案例，先看建议再作答的人，正确率是 37%；先写下自己的答案、再看建议的人，正确率是 54%。建议没错的时候，先看后看没有明显差别。</p>
+<p>受了影响，自己还往往察觉不到。Anthropic <a href="https://www.anthropic.com/research/agents-judgment-calls">找了 50 名专业分析师做实验</a>，每次给出两个都说得过去的方案，研究者先抛硬币选定一个，再让 agent 帮它说好话。要是完全不受影响，分析师跟 agent 选得一样的比例应该是 50%，实际上是 86%。解释自己为什么这么选的时候，77% 的人至少有一次用了 agent 的说法，提到这些说法来自 agent 的只有 15%。这个实验里两个方案都可以，跟着选也不算错。但要是 agent 错了，人也可能这样被带偏。</p>
+<h2 id="part-4">换 AI 来查，会更好吗？</h2>
+<p>要看查什么。</p>
+<p><strong>查已知类型的错误，AI 可以查得更好。</strong> 前面 Anthropic 那次测试里，自动检查拦下了 89% 的危险请求。不过这是 Anthropic 自己公布的数字，正常的请求会误拦多少，文章没说。<a href="https://arxiv.org/abs/2610.13668">2026 年 10 月的另一项测试</a>用的是公开代码，表现最好的 AI 审查工具，前五条意见就能指出 71.9% 的已知 bug。换成一家大公司的内部代码，成绩就明显差了一截。</p>
+<p><strong>需要主观判断的事，多找几个 AI 有用，但没有想的那么有用。</strong> <a href="https://arxiv.org/abs/2612.05742">2026 年 12 月有项研究</a>让八个 AI 模型一起给论文打分，效果大约相当于 2.4 到 3 个人类评审。这比只有一个评审要好，可远远比不上八个人各看各的，因为这些模型容易犯同样的错。</p>
+<p><strong>你心里想要、却没写出来的，AI 只能帮到一半。</strong> 哪些地方是 agent 自己看着办的，AI 可以帮你找出来。办得合不合你的意，只有你自己知道。</p>
+<h2 id="part-5">怎么查才管用</h2>
+<p>下面这些办法，大多是我根据前面的原因推出来的，有实验依据的我会注明。</p>
+<p><strong>先写下自己的预期（针对第一、三种情况）。</strong> 两三行就够：数字大概是多少，哪些内容一定要有，哪些情况不能出现。一定要在看 agent 的答案之前写。师范生的实验支持这个做法，但也不能打包票。在 Anthropic 的分析师实验里，有些人先说了自己想选哪个，碰到 agent 意见不同，还是有 60% 的时候改了主意，不过这样的例子本来就不多。</p>
+<p><strong>再找一个 agent，专门查有哪些决定没告诉你（针对第一种情况）。</strong> 新开一个会话，把当初的要求、原始材料、成果和运行记录都交给它，问它哪些事没人交代过，是 agent 自己定的。像前面说的图片被删，把原始材料和成果一对比就能发现。用了这个办法，最后的结果会不会更好，我没找到研究验证过。</p>
+<p><strong>找 agent 以外的资料来核对（针对第二、三种情况）。</strong> 查付款就对银行流水，查引文就翻原文，agent 自己写的总结不能当依据。前面那份审计指引也是这个思路：如果每一项输出都经过精确的检查，而且检查时不依赖 AI 系统，那么对 AI 系统本身的测试，也许可以少做一些。</p>
+<p><strong>少让人点“同意”（针对第二种情况）。</strong> 就算出错损失也不大、还能撤回的操作，直接放行，事后抽查就行。光靠这一条，改善不会太大，因为在前面的测试里，多数人刚开始审批就没拦住那条危险请求。好处是能省下时间，留给损失大或者没法挽回的事，比如付款、删除，还有要给客户看的东西。这些事要按上一条的办法去核对。</p>
+<p><strong>带团队的话，偶尔故意放个错误进去（针对第二种情况）。</strong> 要想知道团队能查出多少问题，我只知道这一个办法，说不定还能让大家越查越准。在开头的编程实验里，第一轮结束后，每个人都知道了自己的代码到底有没有问题。到了第二轮，复查的人数比例差不多，修好 bug 的却从 28% 涨到了 51%。当然，其中一部分可能只是练熟了，实验里没有设一组不给反馈的人来做对照。</p>
+<h2 id="part-6">有人会说，查总比不查强</h2>
+<p>花十分钟检查，哪怕只能找出四分之一隐藏的错误，这十分钟也花得值。何况故意放进去的 bug，可能比平常的更难找。再说，不用 AI，人自己也会出错。在 Anthropic 的实验里，用 agent 的 50 名分析师，有 3 人犯了严重错误；自己选择不用的有 11 人，其中 6 人犯了。（后一组人经验少一些，两组不能直接比。）</p>
+<p>这些我都同意。检查还是要做，但也要清楚能查出多少。要是四个隐藏的错误只能查出一个，剩下三个就会到客户手里，该把多少工作交给 agent，要按这个来定。麻烦的是，很多人一看到方案里写着“有人检查”，就以为错误都能查出来。</p>
+<h2 id="part-7">给不同读者的建议</h2>
+<p><strong>如果你在工作中用 agent，</strong> 先写下自己的预期，再看结果。然后挑一个万一错了损失最大的决定，自己找资料核对。</p>
+<p><strong>如果你开发 agent，</strong> 让它边做边把自己做的决定显示出来，到了要紧的地方再请人批准。Anthropic 8 月那篇文章还提到，单条请求，用户会批准 97%；而 agent 动手之前先交的计划，有 39% 会被退回。退回的原因可能有很多，但也许能说明，计划是有人认真看的。</p>
+<p><strong>如果你带团队，</strong> 问问负责检查的人，最近一个月查出了什么问题。要是没人说得上来，就故意放几个错误进去，看能查出几个。检查要单独留出时间，也要让检查的人敢说“不行”，不用担心耽误了进度挨批评。</p>
+<p><strong>如果你关注这个行业，</strong> 看到“human in the loop”（有人参与把关）这种说法，不妨多问几句：这个人拿什么来核对，一天要看多少件，多久会否决一次。</p>
+<h2 id="part-8">可以直接复制的提示词</h2>
+<p>先写下自己的预期，再新开一个会话，别让它看到之前的对话，然后把下面这段发过去：</p>
+<div class="prompt">
+<pre role="region" aria-label="提示词 1" tabindex="0"><code id="prompt-1">下面是我的要求、原始材料、做好的成果，还有制作过程的记录（如果有）。
+
+1. 对比原始材料和成果：漏了什么，改了什么，多了什么？
+2. 我的要求里没说清楚、由 agent 自己决定的事，全部列出来，总结里没提到的也要列。
+3. 每一件都写清楚：选了什么，还有哪种合理的选择，选错了会有什么后果。
+4. 损失大的、难以挽回的排在前面，最多列五件。
+5. 这五件事，每件告诉我一个可以自己去核对的资料来源，不能用这份成果本身。
+6. 说明有哪些地方你没法检查。</code></pre>
+<p class="copying"><button type="button" class="button" command="--copy" commandfor="prompt-1" hidden>复制</button>
+<span role="status" data-ok="已复制" data-failed="没复制成功，请选中文字再复制。"></span></p>
+</div>
+<p>拿到清单以后，再跟自己写的预期对一遍。</p>
+<h2 id="part-9">这篇文章能信几分</h2>
+<ul>
+<li>资料是我用 Anthropic 的 AI agent 查的，引用的研究里有两项是 Anthropic 自己做的。OpenAI 那项，调查的也是自家的产品和员工。</li>
+<li>这些研究要么规模小，要么场景是人为设计的：36 个编程水平大多中等的人、50 名分析师、花钱请来的测试者、故意放进去的错误。日常工作中真正的错误会漏掉多少，从这些研究里看不出来。</li>
+<li>研究的大多是写代码和数据分析，放到其他办公室工作上是不是一样，只是我的推测。</li>
+<li>怎样测试和验证 agent 的工作，可以看这篇：<a href="/zh/articles/agent-eval-vs-verification/">Agent 评测与验证</a>。</li>
+</ul>
+</div>
+</article>
+<ol class="column contents" aria-label="接着读">
+<li>
+<div class="text">
+<h2><a href="/zh/articles/agent-benchmark-scores/">AI agent 的跑分，能信几分？</a></h2>
+<p>多给一条提示，第一名就换了人。跑分为什么会失真，哪些结论还能信。</p>
+</div>
+<time datetime="2026-12-31">2026-12-31</time>
+</li>
+<li>
+<div class="text">
+<h2><a href="/zh/articles/agent-eval-vs-verification/">Agent 评测与验证</a></h2>
+<p>评测好比考试，验证好比验收。两件事该怎么做，哪些办法真管用，市面上有哪些产品。</p>
+</div>
+<time datetime="2026-12-30">2026-12-30</time>
+</li>
+<li>
+<div class="text">
+<h2><a href="/zh/articles/ai-industry-framework/">从问题出发，看懂 AI 行业</a></h2>
+<p>先列问题，再看进展、比方案、追踪资金。一套四层框架，附互动导图。</p>
+</div>
+<time datetime="2026-12-28">2026-12-28</time>
+</li>
+</ol>
+
+</main>
+<footer>
+<nav aria-label="频道">
+<a href="https://www.youtube.com/@UltimateMLE" rel="me">YouTube</a>
+<a href="https://www.instagram.com/ultimate.mle/" rel="me">Instagram</a>
+<a href="https://www.threads.com/@ultimate.mle" rel="me">Threads</a>
+<a href="/zh/feed.xml">RSS</a>
+</nav>
+</footer>
+</body>
+</html>

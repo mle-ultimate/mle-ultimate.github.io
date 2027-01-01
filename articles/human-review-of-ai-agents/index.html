@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FMeoFzUFWY0mxSuXU0HmKSNke600RqtgS8ZiRJeZepE=' 'sha256-cjTTh/+mbe4cehAJxnP5bcH6cfz0rvX3cK+TAcljVy0=' https://www.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.googletagmanager.com https://*.analytics.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>Human Review of AI Agents: Why Mistakes Still Get Through</title>
+<meta name="description" content="In one experiment 33 of 36 people checked an AI agent&#39;s code and 10 fixed the hidden bug. Three reasons review fails, whether AI checks better, and what helps.">
+<link rel="canonical" href="https://mle-ultimate.github.io/articles/human-review-of-ai-agents/">
+<link rel="alternate" hreflang="en" href="https://mle-ultimate.github.io/articles/human-review-of-ai-agents/">
+<link rel="alternate" hreflang="zh-Hans" href="https://mle-ultimate.github.io/zh/articles/human-review-of-ai-agents/">
+<link rel="alternate" hreflang="x-default" href="https://mle-ultimate.github.io/articles/human-review-of-ai-agents/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="UltimateMLE">
+<meta property="og:title" content="Human Review of AI Agents: Why Mistakes Still Get Through">
+<meta property="og:description" content="In one experiment 33 of 36 people checked an AI agent&#39;s code and 10 fixed the hidden bug. Three reasons review fails, whether AI checks better, and what helps.">
+<meta property="og:url" content="https://mle-ultimate.github.io/articles/human-review-of-ai-agents/">
+<meta property="og:image" content="https://mle-ultimate.github.io/media/human-review-of-ai-agents/share-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="article:published_time" content="2027-01-01">
+<meta property="article:modified_time" content="2027-01-01">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://mle-ultimate.github.io/#brand",
+   "name": "UltimateMLE",
+   "url": "https://mle-ultimate.github.io/",
+   "logo": "https://mle-ultimate.github.io/assets/img/icon.png",
+   "sameAs": [
+    "https://www.youtube.com/@UltimateMLE",
+    "https://www.instagram.com/ultimate.mle/",
+    "https://www.threads.com/@ultimate.mle"
+   ]
+  },
+  {
+   "@type": "BlogPosting",
+   "@id": "https://mle-ultimate.github.io/articles/human-review-of-ai-agents/#article",
+   "headline": "Someone Checked the AI's Work. Why Are There Still Mistakes?",
+   "description": "In one experiment 33 of 36 people checked an AI agent's code and 10 fixed the hidden bug. Three reasons review fails, whether AI checks better, and what helps.",
+   "url": "https://mle-ultimate.github.io/articles/human-review-of-ai-agents/",
+   "mainEntityOfPage": "https://mle-ultimate.github.io/articles/human-review-of-ai-agents/",
+   "inLanguage": "en",
+   "datePublished": "2027-01-01",
+   "dateModified": "2027-01-01",
+   "image": "https://mle-ultimate.github.io/media/human-review-of-ai-agents/share-en.png",
+   "author": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   },
+   "publisher": {
+    "@id": "https://mle-ultimate.github.io/#brand"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "UltimateMLE",
+     "item": "https://mle-ultimate.github.io/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Someone Checked the AI's Work. Why Are There Still Mistakes?",
+     "item": "https://mle-ultimate.github.io/articles/human-review-of-ai-agents/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+<link rel="alternate" type="application/rss+xml" title="UltimateMLE" href="/feed.xml">
+<link rel="icon" href="/assets/img/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/icon.png">
+<link rel="preload" href="/assets/theme/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/theme/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=3a9ab4ca">
+<script src="/assets/site.js?v=0ce68069" type="module"></script>
+<script type="speculationrules">{"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*feed.xml"}}]}, "eagerness": "moderate"}]}
+</script>
+<script>if (location.origin === 'https://mle-ultimate.github.io') {
+  const start = () => {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KX5RQM4K';
+    document.head.append(script);
+  };
+  if (document.prerendering) document.addEventListener('prerenderingchange', start, { once: true });
+  else start();
+}
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+<a class="mark" href="/">UltimateMLE</a>
+<nav aria-label="Site">
+<a href="/writing/" aria-current="true">Writing</a>
+<a href="/about/">About</a>
+<a href="/zh/articles/human-review-of-ai-agents/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+</nav>
+</header>
+<main id="main">
+<article>
+<header class="opening">
+<div class="column text">
+<h1>Someone Checked the AI’s Work. Why Are There Still Mistakes?</h1>
+<p class="byline">By UltimateMLE, <time datetime="2027-01-01">2027-01-01</time></p>
+
+
+</div>
+</header>
+<div class="column body">
+<nav class="rail" aria-label="On this page">
+<details class="jump">
+<summary>On this page</summary>
+<ol>
+<li><a href="#part-1">1. Nobody Told You There Was a Choice</a></li>
+<li><a href="#part-2">2. You Checked the Work and Missed the Mistake</a></li>
+<li><a href="#part-3">3. The Agent’s Answer Shaped Yours</a></li>
+<li><a href="#part-4">Would an AI Check Better?</a></li>
+<li><a href="#part-5">What Makes a Check Count</a></li>
+<li><a href="#part-6">The Best Argument Against This</a></li>
+<li><a href="#part-7">What to Do</a></li>
+<li><a href="#part-8">A Prompt to Copy</a></li>
+<li><a href="#part-9">How Much to Trust This Article</a></li>
+</ol>
+</details>
+</nav>
+<p>In an <a href="https://arxiv.org/abs/2610.27801">experiment published in October 2026</a>, 36 people wrote small programs with an AI agent. The researchers had arranged for some of the agent's work to contain a hidden bug. The code still passed the basic tests, and people had been told that those tests didn't cover everything. This is how the first round went:</p>
+<div class="table">
+<table class="figures">
+<thead><tr><th scope="col">What people did</th><th scope="col" class="num">How many of 36</th></tr></thead>
+<tbody>
+<tr><th scope="row">Checked the code again</th><td class="num" data-label="How many of 36">33</td></tr>
+<tr><th scope="row">Checked the part that mattered</th><td class="num" data-label="How many of 36">18</td></tr>
+<tr><th scope="row">Ran a check that exposed the bug</th><td class="num" data-label="How many of 36">15</td></tr>
+<tr><th scope="row">Recognized the bug</th><td class="num" data-label="How many of 36">11</td></tr>
+<tr><th scope="row">Fixed it</th><td class="num" data-label="How many of 36">10</td></tr>
+</tbody>
+</table>
+</div>
+<p>Nearly everyone checked, and 10 in 36 got it right. Those who missed the bug were almost as confident as those who fixed it: 4.1 against 4.3 out of 5.</p>
+<p>"A person checks it" is the usual answer to the worry that AI makes mistakes. My view is that a sign-off tells you who is responsible. Whether the work was really checked is a separate question, and the signature doesn't answer it.</p>
+<p>Auditors are being told something similar. In December 2026, staff of the PCAOB, which oversees auditors in the US, <a href="https://assets.pcaobus.org/pcaob-dev/docs/default-source/standards/documents/staff-guidance---insights-for-auditors-auditing-considerations-regarding-companies-use-of-super-intelligence-in-financial-reporting-dec-2026.pdf">published guidance</a> on AI in financial reporting (they call it "super intelligence"). It says that having a person involved "does not, by itself, mean" that the output is reliable.</p>
+<p>Why does a check let mistakes through? I see three ways it happens.</p>
+<div class="table">
+<table class="prose">
+<thead><tr><th scope="col">How it fails</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><th scope="row"><strong>1. Nobody told you there was a choice</strong></th><td data-label="Example">The agent left out part of the data and didn't say so</td></tr>
+<tr><th scope="row"><strong>2. You checked the work and missed the mistake</strong></th><td data-label="Example">You ran the program, and the case that breaks it never came up</td></tr>
+<tr><th scope="row"><strong>3. The agent's answer shaped yours</strong></th><td data-label="Example">You read its advice first, and then agreed with it</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="part-1">1. Nobody Told You There Was a Choice</h2>
+<p>A request never spells out everything. The agent fills the gaps: which data to leave out, which definition to use, what to do when something fails. Somebody has to answer for each of these choices, and often that person doesn't know a choice was made.</p>
+<p>In December 2026, OpenAI <a href="https://openai.com/index/human-oversight-of-ai-research/">published a study of its own researchers</a>. It asked 94 of them what their agent had decided in their recent sessions, with three options for each question. On the decisions they called most important, 51% of the answers they gave were right. Guessing would give 33%.</p>
+<p>OpenAI's own explanation is that the agent had told them about only 60% of these decisions, which may be why they struggled. In one case, an agent dropped all images and other non-text data from a training set and didn't say so.</p>
+<p>Asking the agent to list its decisions helps only in part. I suspect that it often doesn't see such a step as a decision at all. It takes the usual option and moves on, and what it didn't notice it can't list.</p>
+<h2 id="part-2">2. You Checked the Work and Missed the Mistake</h2>
+<p>Here the work was in front of you, and you did look. There are two common causes.</p>
+<p><strong>The check didn't touch the weak spot.</strong> This is what happened in the programming experiment. The biggest drop in the table comes between checking and checking the part that mattered. People ran the code, the output was fine, and the case that would have broken it never came up. Work from an agent makes this more likely, I think, because it is tidy and it runs. The usual signs of a careless job are missing.</p>
+<p><strong>You have said yes too many times.</strong> Before an agent runs something on your computer, it can ask for your permission. Almost every request is harmless, so it gets easy to click yes without reading.</p>
+<p>Anthropic <a href="https://claude.com/blog/auto-mode-default-in-claude-code">tested it in August 2026</a>. 1,053 paid testers approved an agent's requests one by one, and one request for each of them was swapped for a clearly dangerous one. Only 13.6% of them stopped it: about 17% early in a session, and about 5% after 50 or more requests. (Anthropic was making the case for its automatic check, so read the comparison with that in mind.)</p>
+<h2 id="part-3">3. The Agent’s Answer Shaped Yours</h2>
+<p>A second person is useful because they might see it differently. That gets harder once they have read the agent's answer.</p>
+<p>In an <a href="https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1936522/full">experiment published in September 2026</a>, student teachers solved classroom cases with advice from an AI. Some of the advice was wrong on purpose. Those who read the advice first then got 37% of these cases right. Those who wrote down their own answer first got 54%. When the advice was good, the order made no clear difference.</p>
+<p>People often don't notice this happening. Anthropic <a href="https://www.anthropic.com/research/agents-judgment-calls">gave 50 professional analysts</a> an agent that argued for one of two sound options. The researchers had picked which one by flipping a coin. They went along with it 86% of the time, where 50% would mean no influence. 77% repeated its arguments in at least one of their explanations. 15% named the agent as a source. Nobody made a mistake by agreeing here, because both options were fine. But when the agent is wrong, the same pull works against you.</p>
+<h2 id="part-4">Would an AI Check Better?</h2>
+<p>It depends on what has to be found.</p>
+<p><strong>For a known kind of mistake, it can.</strong> In the Anthropic test, the automatic check stopped 89% of the dangerous requests. That is the company's own figure, and the article doesn't say how often harmless requests get blocked too. In an <a href="https://arxiv.org/abs/2610.13668">October 2026 test on public code</a>, the best AI reviewer named 71.9% of the known bugs in its first five comments. It did clearly worse on one large company's private code.</p>
+<p><strong>For matters of judgment, several AIs add less than their number suggests.</strong> In a <a href="https://arxiv.org/abs/2612.05742">December 2026 study</a>, eight AI models scored research papers together. That was worth about as much as 2.4 to 3 human reviewers. It beats one reviewer, but it is far from eight independent opinions, because the models tend to make the same errors.</p>
+<p><strong>For what you wanted and never wrote down, it can only go halfway.</strong> An AI reviewer can point out that the agent filled a gap. Whether it filled the gap the way you wanted, only you can say.</p>
+<h2 id="part-5">What Makes a Check Count</h2>
+<p>Most of this is my reasoning from the causes above. Where something has been tested, I say so.</p>
+<p><strong>Write down what you expect first (against 1 and 3).</strong> Two or three lines are enough: roughly what number you expect, what must be included, what must not happen. Do it before you read the agent's answer. The student teachers' result speaks for this. It is no guarantee: in Anthropic's study, analysts who had already stated a view still switched in 60% of the cases where the agent disagreed, though there were few such cases.</p>
+<p><strong>Have a second agent look for silent choices (against 1).</strong> Give it the request, the input, the result and the log, in a new session, and ask what was decided without being asked. Comparing input and result is what would reveal the missing images. I found no study that tests whether this leads to better results.</p>
+<p><strong>Compare with something the agent didn't make (against 2 and 3).</strong> Check payments against the bank statement, and a quote against the original document. The agent's own summary doesn't count. The audit guidance points the same way: the AI system itself may need less testing when every output goes through a precise check that doesn't depend on it.</p>
+<p><strong>Ask for fewer approvals (against 2).</strong> If something is cheap and can be undone, let it through and look at a sample later. This alone won't fix much, since most testers missed the dangerous request even early on. What it does is free time for the cases that are expensive or final, such as payments, deletions and anything a customer will see. Those need the comparison above.</p>
+<p><strong>In a team, plant a mistake now and then (against 2).</strong> It is the only way I know to find out how much your review catches. It may also help people improve. In the programming experiment, people learned after the first round how their work had held up. In the second round, 51% fixed the bug, up from 28%, although they checked about as often. Practice may explain part of that, since there was no group without feedback.</p>
+<h2 id="part-6">The Best Argument Against This</h2>
+<p>A check that takes ten minutes and finds a quarter of the hidden mistakes is still worth ten minutes. Planted bugs may also be harder to find than everyday ones. And people make mistakes without AI too: in Anthropic's study, 3 of the 50 analysts with the agent made serious errors, against 6 of the 11 who chose to work without it. (The second group was less experienced, so the two can't be compared directly.)</p>
+<p>I agree with all of that. Keep the check, and count it for what it is. If your review finds one hidden mistake in four, three in four still reach the customer, and that should decide how much you hand over. The trouble starts when a plan says "a person checks it" and everyone reads that as "mistakes get caught".</p>
+<h2 id="part-7">What to Do</h2>
+<p><strong>If you use agents,</strong> write down what you expect, then read the result. Pick the one choice that would hurt most if it were wrong, and check it against a source of your own.</p>
+<p><strong>If you build agents,</strong> show choices while the work is going on, and ask for approval at the points that matter. In the same August article, Anthropic says that people approve 97% of single requests but turn down 39% of plans, the outline an agent shows before it starts. They may have many reasons for that, but it suggests that a plan gets a real look.</p>
+<p><strong>If you run a team,</strong> ask what your reviewers have caught in the last month. If nobody knows, plant a few mistakes and count. Give review its own time, and make sure a reviewer can say no without being blamed for the delay.</p>
+<p><strong>If you follow the industry,</strong> look behind the phrase "human in the loop". Ask what that person compares the work with, how many items they see in a day, and how often they say no.</p>
+<h2 id="part-8">A Prompt to Copy</h2>
+<p>Write down what you expect. Then send this to a new session that hasn't seen the conversation:</p>
+<div class="prompt">
+<pre role="region" aria-label="Prompt 1" tabindex="0"><code id="prompt-1">Here are my request, the input, the finished work and the log of how it was made (if there is one).
+
+1. Compare the input with the result. What was left out, changed or added?
+2. List every choice that my request did not settle, including the ones the summary doesn&#39;t mention.
+3. For each: what was chosen, one reasonable alternative, and what goes wrong if the choice is bad.
+4. Put the ones that are expensive or hard to undo first. Stop at five.
+5. For each of the five, name one source outside this work that I can check it against.
+6. Say what you could not check.</code></pre>
+<p class="copying"><button type="button" class="button" command="--copy" commandfor="prompt-1" hidden>Copy</button>
+<span role="status" data-ok="Copied" data-failed="Copy failed. Select the text and copy it."></span></p>
+</div>
+<p>Then compare its list with what you wrote down.</p>
+<h2 id="part-9">How Much to Trust This Article</h2>
+<ul>
+<li>I did the research with an AI agent made by Anthropic, and two of the studies are Anthropic's own. OpenAI also studied its own product and staff.</li>
+<li>The studies are small or artificial: 36 people with mostly moderate programming skills, 50 analysts, paid testers, planted mistakes. How often real mistakes get through in daily work is not known from them.</li>
+<li>Most of them are about code and data analysis. For other office work, I am extrapolating.</li>
+<li>For ways to test and verify an agent's work, see <a href="/articles/agent-eval-vs-verification/">Agent Eval and Verification</a>.</li>
+</ul>
+</div>
+</article>
+<ol class="column contents" aria-label="Read next">
+<li>
+<div class="text">
+<h2><a href="/articles/agent-benchmark-scores/">How Much Can You Trust an AI Agent’s Score?</a></h2>
+<p>Change one detail of the setup and first place can flip. Three reasons scores mislead, the cause behind each, and what a score can still tell you.</p>
+</div>
+<time datetime="2026-12-31">2026-12-31</time>
+</li>
+<li>
+<div class="text">
+<h2><a href="/articles/agent-eval-vs-verification/">Agent Eval and Verification</a></h2>
+<p>Eval tells you how often an agent is right. Verification tells you whether to use this one result. How people do each, what works in practice, and who sells it.</p>
+</div>
+<time datetime="2026-12-30">2026-12-30</time>
+</li>
+<li>
+<div class="text">
+<h2><a href="/articles/ai-industry-framework/">Understanding the AI Industry Through a Problem-Centric Lens</a></h2>
+<p>List the problems, check their status, compare the solutions, follow the money. A framework, with a map.</p>
+</div>
+<time datetime="2026-12-28">2026-12-28</time>
+</li>
+</ol>
+
+</main>
+<footer>
+<nav aria-label="Channels">
+<a href="https://www.youtube.com/@UltimateMLE" rel="me">YouTube</a>
+<a href="https://www.instagram.com/ultimate.mle/" rel="me">Instagram</a>
+<a href="https://www.threads.com/@ultimate.mle" rel="me">Threads</a>
+<a href="/feed.xml">RSS</a>
+</nav>
+</footer>
+</body>
+</html>

@@ -7,6 +7,13 @@
 <language>en</language>
 <atom:link href="https://mle-ultimate.github.io/feed.xml" rel="self" type="application/rss+xml"/>
 <item>
+<title>Someone Checked the AI&#39;s Work. Why Are There Still Mistakes?</title>
+<link>https://mle-ultimate.github.io/articles/human-review-of-ai-agents/</link>
+<guid>https://mle-ultimate.github.io/articles/human-review-of-ai-agents/</guid>
+<pubDate>Fri, 01 Jan 2027 16:00:00 +0000</pubDate>
+<description>In one experiment 33 of 36 people checked an AI agent&#39;s code and 10 fixed the hidden bug. Three reasons review fails, whether AI checks better, and what helps.</description>
+</item>
+<item>
 <title>How Much Can You Trust an AI Agent&#39;s Score?</title>
 <link>https://mle-ultimate.github.io/articles/agent-benchmark-scores/</link>
 <guid>https://mle-ultimate.github.io/articles/agent-benchmark-scores/</guid>
